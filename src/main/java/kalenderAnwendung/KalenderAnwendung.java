@@ -20,7 +20,7 @@ public class KalenderAnwendung {
                     nutzerAnsicht.subWindowEditCalender();
 
                     String subInput = scanner.nextLine();
-
+                    //default Wert, sollte die Eingabe nicht "erkannt" oder korrekt erfolgen
                     switch (subInput) {
                         case "1" -> {
                             System.out.println("Schnittstelle zu UC1");
