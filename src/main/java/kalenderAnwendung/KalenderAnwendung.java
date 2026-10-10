@@ -17,10 +17,13 @@ public class KalenderAnwendung {
             String input = scanner.nextLine();
 
             if (input.equals("1")) {
+                //TODO -> Kalender als Datei und in der Konsole ausgeben
+                System.out.println("Kalender anezeigen");
+
+            } else if (input.equals("2")) {
                     nutzerAnsicht.subWindowEditCalender();
 
                     String subInput = scanner.nextLine();
-                    //default Wert, sollte die Eingabe nicht "erkannt" oder korrekt erfolgen
                     switch (subInput) {
                         case "1" -> {
                             System.out.println("Schnittstelle zu UC1");
@@ -31,11 +34,14 @@ public class KalenderAnwendung {
                         case "3" -> {
                             System.out.println("Schnittstelle zu UC3");
                         }
+                        default -> {
+                            System.out.println("Unegueltige Eingabe");
+                        }
                     }
-            } else if (input.equals("2")) {
+            } else if (input.equals("3")) {
                 nutzerAnsicht.userChoice(scanner);
 
-            } else if (input.equals("3")) {
+            } else if (input.equals("4")) {
                 System.out.println("Anwendung wird beendet");
                 running = false;
             }
