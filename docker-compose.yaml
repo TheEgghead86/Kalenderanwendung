@@ -1,0 +1,15 @@
+services:
+  postgres-db:
+    image: postgres:15-alpine
+    container_name: KAW_Datenbank
+    environment:
+      POSTGRES_DB: KAW_APP
+      POSTGRES_USER: kalenderMaster
+      POSTGRES_PASSWORD: Masterpassword
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
