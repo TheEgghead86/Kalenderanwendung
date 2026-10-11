@@ -6,25 +6,29 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 import java.util.Scanner;
 
+import static kalenderAnwendung.DataBaseControl.startDatabaseAutomatically;
+
+
 @SpringBootApplication
-public class KalenderAnwendung  implements CommandLineRunner {
+public class KalenderAnwendung implements CommandLineRunner {
 
     private final UserInterface userInterface;
+    private final DataBaseControl dataBaseControl;
 
-    public KalenderAnwendung(UserInterface userInterface) {
+    public KalenderAnwendung(UserInterface userInterface, DataBaseControl dataBaseControl) {
         this.userInterface = userInterface;
+        this.dataBaseControl = dataBaseControl;
     }
-
     public static void main(String[] args) {
+        startDatabaseAutomatically();
         SpringApplication.run(KalenderAnwendung.class, args);
     }
 
     @Override
-    //TODO -> Exceptions für die Anwendung schreiben.
     public void run(String... args) throws Exception {
-            Scanner scanner = new Scanner(System.in);
-            String username = userInterface.userChoice(scanner);
-            boolean running = true;
+        Scanner scanner = new Scanner(System.in);
+        String username = userInterface.userChoice(scanner);
+        boolean running = true;
 
         while (running) {
             userInterface.mainWindow(username);
@@ -32,33 +36,26 @@ public class KalenderAnwendung  implements CommandLineRunner {
             String input = scanner.nextLine();
 
             if (input.equals("1")) {
-                //TODO -> Kalender als Datei und in der Konsole ausgeben
                 System.out.println("Kalender anezeigen");
 
             } else if (input.equals("2")) {
-                    userInterface.subWindowEditCalender();
+                userInterface.subWindowEditCalender();
 
-                    String subInput = scanner.nextLine();
-                    switch (subInput) {
-                        case "1" -> {
-                            System.out.println("Schnittstelle zu UC1");
-                        }
-                        case "2" -> {
-                            System.out.println("Schnittstelle zu UC2");
-                        }
-                        case "3" -> {
-                            System.out.println("Schnittstelle zu UC3");
-                        }
-                        default -> {
-                            System.out.println("Unegueltige Eingabe");
-                        }
-                    }
+                String subInput = scanner.nextLine();
+                switch (subInput) {
+                    case "1" -> System.out.println("Schnittstelle zu UC1");
+                    case "2" -> System.out.println("Schnittstelle zu UC2");
+                    case "3" -> System.out.println("Schnittstelle zu UC3");
+                    default -> System.out.println("Unegueltige Eingabe");
+                }
             } else if (input.equals("3")) {
                 userInterface.userChoice(scanner);
 
             } else if (input.equals("4")) {
-                System.out.println("Anwendung wird beendet");
+                System.out.println("Anwendung wird beendet...");
+                dataBaseControl.stopDatabaseDirectly();
                 running = false;
+                System.exit(0);
             }
         }
     }
