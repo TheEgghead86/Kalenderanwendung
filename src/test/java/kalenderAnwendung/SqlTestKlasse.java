@@ -1,0 +1,88 @@
+package kalenderAnwendung;
+
+import kalenderAnwendung.domaenen.TestEntity;
+import kalenderAnwendung.domaenen.TestRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.domain.EntityScan;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+import org.springframework.test.annotation.Rollback;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@DataJpaTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Transactional(propagation = Propagation.NOT_SUPPORTED)
+class SqlTestKlasseTest {
+
+    private static final Logger logger = LoggerFactory.getLogger(SqlTestKlasseTest.class);
+
+    @Configuration
+    @EnableJpaRepositories(basePackages = "kalenderAnwendung.domaenen")
+    @EntityScan(basePackages = "kalenderAnwendung.domaenen")
+    static class DatabaseTestConfiguration {
+    }
+
+    @BeforeEach
+    @Rollback(false)
+    void setUp() {
+        if (testRepository.findByName("Son Goku") == null) {
+            TestEntity neuerNutzer = new TestEntity();
+            neuerNutzer.setName("Son Goku");
+            neuerNutzer.setFavoriteColor("Orange");
+            testRepository.save(neuerNutzer);
+        }
+    }
+
+    @Autowired
+    private TestRepository testRepository;
+
+    @Test
+    void createAndFindUserTest() {
+        TestEntity neuerNutzer = new TestEntity();
+        neuerNutzer.setName("Sol Badguy");
+        testRepository.save(neuerNutzer);
+
+        TestEntity gefundenerNutzer = testRepository.findByName("Sol Badguy");
+
+        logger.info("Gefundener Nutzer aus DB: {}", gefundenerNutzer);
+
+        assertThat(gefundenerNutzer.getId()).isNotNull();
+        assertThat(gefundenerNutzer).isNotNull();
+
+        assertThat(gefundenerNutzer.getName()).isEqualTo("Sol Badguy");
+
+        testRepository.delete(gefundenerNutzer);
+    }
+
+    @Test
+    void findUserByNameTest() {
+
+        TestEntity gefundenerNutzer = testRepository.findByName("Son Goku");
+
+        logger.info("Gefundener Nutzer aus DB: {}", gefundenerNutzer);
+
+        assertThat(gefundenerNutzer).isNotNull();
+        assertThat(gefundenerNutzer.getName()).isEqualTo("Son Goku");
+        assertThat(gefundenerNutzer.getId()).isNotNull();
+    }
+
+    @Test
+    void findUserByIdTest() {
+        TestEntity gefundenerNutzer = testRepository.findByFavoriteColor("Orange");
+
+        logger.info("Gefundener Nutzer aus DB: {}", gefundenerNutzer);
+
+        assertThat(gefundenerNutzer).isNotNull();
+        assertThat(gefundenerNutzer.getName()).isEqualTo("Son Goku");
+        assertThat(gefundenerNutzer.getId()).isNotNull();
+    }
+}
