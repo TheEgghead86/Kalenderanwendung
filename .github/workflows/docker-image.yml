@@ -25,10 +25,8 @@ jobs:
           done
           echo "PostgreSQL ist betriebsbereit!"
 
-      - name: Hier deine Tests / Migrationen ausführen
-        run: |
-          # Beispiel: Prüfen, ob eine Verbindung möglich ist oder Tests starten
-          echo "Führe Aktionen mit der Datenbank aus..."
+      - name: JUnit Tests ausführen (Maven)
+        run: mvn test
 
       - name: Docker Compose aufräumen
         if: always()
