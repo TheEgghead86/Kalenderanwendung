@@ -1,0 +1,35 @@
+name: PostgreSQL Docker Compose Workflow
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-database:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Docker Compose im Hintergrund starten
+        run: docker compose up -d
+
+      - name: Warten, bis PostgreSQL bereit ist
+        run: |
+          echo "Warte auf Datenbank-Start..."
+          until docker compose exec -T postgres-db pg_isready -U kalenderMaster -d KAW_APP; do
+            sleep 1
+          done
+          echo "PostgreSQL ist betriebsbereit!"
+
+      - name: Hier deine Tests / Migrationen ausführen
+        run: |
+          # Beispiel: Prüfen, ob eine Verbindung möglich ist oder Tests starten
+          echo "Führe Aktionen mit der Datenbank aus..."
+
+      - name: Docker Compose aufräumen
+        if: always()
+        run: docker compose down
