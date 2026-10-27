@@ -1,9 +1,11 @@
 package kalenderAnwendung;
 import org.apache.commons.lang3.EnumUtils;
+import org.springframework.stereotype.Component;
 
 import java.util.Scanner;
 
-public class NutzerAnsicht {
+@Component
+public class UserInterface {
 
     public String userChoice(Scanner sc){
         boolean isValid = true;
