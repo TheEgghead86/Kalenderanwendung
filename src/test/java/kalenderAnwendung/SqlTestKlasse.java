@@ -1,7 +1,7 @@
 package kalenderAnwendung;
 
-import kalenderAnwendung.domaenen.TestEntity;
-import kalenderAnwendung.domaenen.TestRepository;
+import kalenderAnwendung.domaenen.test.TestEntity;
+import kalenderAnwendung.domaenen.test.TestRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
@@ -31,6 +31,9 @@ class SqlTestKlasseTest {
     static class DatabaseTestConfiguration {
     }
 
+    @Autowired
+    private TestRepository testRepository;
+
     @BeforeEach
     @Rollback(false)
     void setUp() {
@@ -42,8 +45,6 @@ class SqlTestKlasseTest {
         }
     }
 
-    @Autowired
-    private TestRepository testRepository;
 
     @Test
     void createAndFindUserTest() {

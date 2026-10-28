@@ -1,4 +1,4 @@
-package kalenderAnwendung.domaenen;
+package kalenderAnwendung.domaenen.test;
 
 import jakarta.persistence.*;
 
