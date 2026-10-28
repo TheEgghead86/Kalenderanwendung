@@ -26,8 +26,6 @@ public class TerminTeilnehmerEntity {
 
     public TerminTeilnehmerEntity() {}
 
-    // --- Getter und Setter ---
-
     public TerminTeilnehmerId getId() {
         return id;
     }
