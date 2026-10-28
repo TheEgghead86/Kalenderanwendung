@@ -66,11 +66,9 @@ public class TerminEntity {
     public void setIst_ganztaegig(Boolean ist_ganztaegig) {
         this.ist_ganztaegig = ist_ganztaegig;
     }
-    // Ein Termin hat eine Liste von Teilnehmereinträgen (Zwischentabelle)
+
     @OneToMany(mappedBy = "terminEntity", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<TerminTeilnehmerEntity> teilnehmerListe;
-
-// --- Getter und Setter ---
 
     public List<TerminTeilnehmerEntity> getTeilnehmerListe() {
         return teilnehmerListe;

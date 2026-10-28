@@ -5,7 +5,7 @@ import kalenderAnwendung.domaenen.termin.TerminEntity;
 import kalenderAnwendung.domaenen.user.UserEntity;
 
 @Entity
-@Table(name = "termin_teilnehmer") // Entspricht der Tabelle im ER-Diagramm[cite: 4]
+@Table(name = "termin_teilnehmer")
 public class TerminTeilnehmerEntity {
 
     @EmbeddedId
@@ -22,7 +22,7 @@ public class TerminTeilnehmerEntity {
     private UserEntity userEntity;
 
     @Column(name = "teilgenommen", columnDefinition = "BOOLEAN DEFAULT false")
-    private Boolean teilgenommen = false; // Entspricht "teilgenommen?" im Diagramm[cite: 4]
+    private Boolean teilgenommen = false;
 
     public TerminTeilnehmerEntity() {}
 
