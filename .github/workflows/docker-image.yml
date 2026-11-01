@@ -42,7 +42,8 @@ jobs:
       - name: PMD Source Code Analyzer
         uses: pmd/pmd-github-action@v2
         with:
-          version: '7.0.0' # Optional: Gebe hier die gewünschte PMD-Version an
-          ruleSets: 'rulesets/java/quickstart.xml' # Beispiel für Regelsätze
+          version: '7.0.0' 
+          ruleSets: 'rulesets/java/quickstart.xml' 
           sourcePath: 'src'
-          analyzeModifiedFilesOnly: 'false' # Erzwingt die Analyse des gesamten Ordners
+          analyzeModifiedFilesOnly: 'false' 
+          failOnViolation: 'true' 
