@@ -45,3 +45,4 @@ jobs:
           version: '7.0.0' # Optional: Gebe hier die gewünschte PMD-Version an
           ruleSets: 'rulesets/java/quickstart.xml' # Beispiel für Regelsätze
           sourcePath: 'src'
+          analyzeModifiedFilesOnly: 'false' # Erzwingt die Analyse des gesamten Ordners
