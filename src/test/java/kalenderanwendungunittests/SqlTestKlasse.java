@@ -1,7 +1,8 @@
-package kalenderAnwendung;
+package kalenderanwendungunittests;
 
-import kalenderAnwendung.domaenen.TestEntity;
-import kalenderAnwendung.domaenen.TestRepository;
+import kalenderanwendung.domaenen.TestEntity;
+import kalenderanwendung.domaenen.TestRepository;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
@@ -16,8 +17,6 @@ import org.springframework.test.annotation.Rollback;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
@@ -26,8 +25,8 @@ class SqlTestKlasseTest {
     private static final Logger logger = LoggerFactory.getLogger(SqlTestKlasseTest.class);
 
     @Configuration
-    @EnableJpaRepositories(basePackages = "kalenderAnwendung.domaenen")
-    @EntityScan(basePackages = "kalenderAnwendung.domaenen")
+    @EnableJpaRepositories(basePackages = "kalenderanwendung.domaenen")
+    @EntityScan(basePackages = "kalenderanwendung.domaenen")
     static class DatabaseTestConfiguration {
     }
 
@@ -55,10 +54,8 @@ class SqlTestKlasseTest {
 
         logger.info("Gefundener Nutzer aus DB: {}", gefundenerNutzer);
 
-        assertThat(gefundenerNutzer.getId()).isNotNull();
-        assertThat(gefundenerNutzer).isNotNull();
-
-        assertThat(gefundenerNutzer.getName()).isEqualTo("Sol Badguy");
+        Assertions.assertNotNull(gefundenerNutzer.getId());
+        Assertions.assertEquals("Sol Badguy", gefundenerNutzer.getName());
 
         testRepository.delete(gefundenerNutzer);
     }
@@ -70,9 +67,9 @@ class SqlTestKlasseTest {
 
         logger.info("Gefundener Nutzer aus DB: {}", gefundenerNutzer);
 
-        assertThat(gefundenerNutzer).isNotNull();
-        assertThat(gefundenerNutzer.getName()).isEqualTo("Son Goku");
-        assertThat(gefundenerNutzer.getId()).isNotNull();
+        Assertions.assertNotNull(gefundenerNutzer);
+        Assertions.assertEquals("Son Goku", gefundenerNutzer.getName());
+        Assertions.assertNotNull(gefundenerNutzer.getId());
     }
 
     @Test
@@ -81,8 +78,8 @@ class SqlTestKlasseTest {
 
         logger.info("Gefundener Nutzer aus DB: {}", gefundenerNutzer);
 
-        assertThat(gefundenerNutzer).isNotNull();
-        assertThat(gefundenerNutzer.getName()).isEqualTo("Son Goku");
-        assertThat(gefundenerNutzer.getId()).isNotNull();
+        Assertions.assertNotNull(gefundenerNutzer);
+        Assertions.assertEquals("Son Goku", gefundenerNutzer.getName());
+        Assertions.assertNotNull(gefundenerNutzer.getId());
     }
 }

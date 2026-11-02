@@ -1,10 +1,11 @@
-package kalenderAnwendung;
+package kalenderanwendung;
 import org.apache.commons.lang3.EnumUtils;
 import org.springframework.stereotype.Component;
 
 import java.util.Scanner;
 
 @Component
+@SuppressWarnings("PMD.SystemPrintln")
 public class UserInterface {
 
     public String userChoice(Scanner sc){
@@ -14,7 +15,7 @@ public class UserInterface {
         while(isValid) {
             System.out.println("Nutzernamen eingeben");
             username = sc.nextLine();
-            if (EnumUtils.isValidEnumIgnoreCase(testNutzerTEMP.class, username)) {
+            if (EnumUtils.isValidEnumIgnoreCase(TestNutzerTEMP.class, username)) {
                 isValid = false;
             } else {
                 System.out.println("Ungueltiger Nutzer");

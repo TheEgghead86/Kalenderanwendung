@@ -56,6 +56,26 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
+             <plugin>
+                 <groupId>org.apache.maven.plugins</groupId>
+                 <artifactId>maven-pmd-plugin</artifactId>
+                 <version>3.28.0</version>
+                 <configuration>
+                     <failOnViolation>true</failOnViolation>
+                     <verbose>true</verbose> <!-- Gibt alle Violations direkt im Terminal aus -->
+                     <rulesets>
+                         <ruleset>category/java/bestpractices.xml</ruleset>
+                     </rulesets>
+                 </configuration>
+                 <executions>
+                     <execution>
+                         <phase>verify</phase>
+                         <goals>
+                             <goal>check</goal>
+                         </goals>
+                     </execution>
+                 </executions>
+             </plugin>
         </plugins>
     </build>
 
