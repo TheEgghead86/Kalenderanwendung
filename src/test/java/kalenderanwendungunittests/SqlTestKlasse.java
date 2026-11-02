@@ -17,11 +17,6 @@ import org.springframework.test.annotation.Rollback;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-
-
-
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
@@ -59,8 +54,8 @@ class SqlTestKlasseTest {
 
         logger.info("Gefundener Nutzer aus DB: {}", gefundenerNutzer);
 
-        assertNotNull(gefundenerNutzer.getId());
-        assertEquals("Sol Badguy", gefundenerNutzer.getName());
+        Assertions.assertNotNull(gefundenerNutzer.getId());
+        Assertions.assertEquals("Sol Badguy", gefundenerNutzer.getName());
 
         testRepository.delete(gefundenerNutzer);
     }
@@ -72,10 +67,9 @@ class SqlTestKlasseTest {
 
         logger.info("Gefundener Nutzer aus DB: {}", gefundenerNutzer);
 
-        assertNotNull(gefundenerNutzer);
         Assertions.assertNotNull(gefundenerNutzer);
-        assertEquals("Son Goku", gefundenerNutzer.getName());
-        assertNotNull(gefundenerNutzer.getId());
+        Assertions.assertEquals("Son Goku", gefundenerNutzer.getName());
+        Assertions.assertNotNull(gefundenerNutzer.getId());
     }
 
     @Test
@@ -84,8 +78,8 @@ class SqlTestKlasseTest {
 
         logger.info("Gefundener Nutzer aus DB: {}", gefundenerNutzer);
 
-        assertNotNull(gefundenerNutzer);
-        assertEquals("Son Goku", gefundenerNutzer.getName());
-        assertNotNull(gefundenerNutzer.getId());
+        Assertions.assertNotNull(gefundenerNutzer);
+        Assertions.assertEquals("Son Goku", gefundenerNutzer.getName());
+        Assertions.assertNotNull(gefundenerNutzer.getId());
     }
 }
