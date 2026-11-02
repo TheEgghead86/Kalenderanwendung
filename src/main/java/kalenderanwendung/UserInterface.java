@@ -15,7 +15,7 @@ public class UserInterface {
         while(isValid) {
             System.out.println("Nutzernamen eingeben");
             username = sc.nextLine();
-            if (EnumUtils.isValidEnumIgnoreCase(testNutzerTEMP.class, username)) {
+            if (EnumUtils.isValidEnumIgnoreCase(TestNutzerTEMP.class, username)) {
                 isValid = false;
             } else {
                 System.out.println("Ungueltiger Nutzer");

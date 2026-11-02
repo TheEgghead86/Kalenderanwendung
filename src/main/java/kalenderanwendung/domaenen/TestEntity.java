@@ -17,9 +17,6 @@ public class TestEntity {
 
     private String favoriteColor;
 
-    //Wird für Jpa Benötigt
-    public TestEntity() {}
-
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
 
