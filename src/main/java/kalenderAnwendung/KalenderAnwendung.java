@@ -4,12 +4,14 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
 
 import static kalenderAnwendung.DataBaseControl.startDatabaseAutomatically;
 
 
 @SpringBootApplication
+@SuppressWarnings("PMD.SystemPrintln")
 public class KalenderAnwendung implements CommandLineRunner {
 
     private final UserInterface userInterface;
@@ -26,7 +28,7 @@ public class KalenderAnwendung implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        Scanner scanner = new Scanner(System.in);
+        Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8);
         String username = userInterface.userChoice(scanner);
         boolean running = true;
 
@@ -35,10 +37,10 @@ public class KalenderAnwendung implements CommandLineRunner {
 
             String input = scanner.nextLine();
 
-            if (input.equals("1")) {
+            if ("1".equals(input)) {
                 System.out.println("Kalender anezeigen");
 
-            } else if (input.equals("2")) {
+            } else if ("2".equals(input)) {
                 userInterface.subWindowEditCalender();
 
                 String subInput = scanner.nextLine();
@@ -48,10 +50,10 @@ public class KalenderAnwendung implements CommandLineRunner {
                     case "3" -> System.out.println("Schnittstelle zu UC3");
                     default -> System.out.println("Unegueltige Eingabe");
                 }
-            } else if (input.equals("3")) {
+            } else if ("4".equals(input)) {
                 userInterface.userChoice(scanner);
 
-            } else if (input.equals("4")) {
+            } else if ("5".equals(input)) {
                 System.out.println("Anwendung wird beendet...");
                 dataBaseControl.stopDatabaseDirectly();
                 running = false;

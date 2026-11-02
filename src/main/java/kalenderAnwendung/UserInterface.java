@@ -5,6 +5,7 @@ import org.springframework.stereotype.Component;
 import java.util.Scanner;
 
 @Component
+@SuppressWarnings("PMD.SystemPrintln")
 public class UserInterface {
 
     public String userChoice(Scanner sc){
