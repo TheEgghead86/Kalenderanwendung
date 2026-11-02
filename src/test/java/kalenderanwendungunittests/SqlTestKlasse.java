@@ -2,6 +2,7 @@ package kalenderanwendungunittests;
 
 import kalenderanwendung.domaenen.TestEntity;
 import kalenderanwendung.domaenen.TestRepository;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
@@ -16,7 +17,7 @@ import org.springframework.test.annotation.Rollback;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -55,7 +56,7 @@ class SqlTestKlasseTest {
 
         logger.info("Gefundener Nutzer aus DB: {}", gefundenerNutzer);
 
-        assertEquals(gefundenerNutzer.getId() != null, true);
+        assertNotNull(gefundenerNutzer.getId());
         assertEquals("Sol Badguy", gefundenerNutzer.getName());
 
         testRepository.delete(gefundenerNutzer);
@@ -68,9 +69,10 @@ class SqlTestKlasseTest {
 
         logger.info("Gefundener Nutzer aus DB: {}", gefundenerNutzer);
 
-        assertEquals(true, gefundenerNutzer != null);
-        assertEquals(true, gefundenerNutzer.getName().equals("Son Goku"));
-        assertEquals(true, gefundenerNutzer.getId() != null);
+        assertNotNull(gefundenerNutzer);
+        Assertions.assertNotNull(gefundenerNutzer);
+        assertEquals("Son Goku", gefundenerNutzer.getName());
+        assertNotNull(gefundenerNutzer.getId());
     }
 
     @Test
@@ -79,8 +81,8 @@ class SqlTestKlasseTest {
 
         logger.info("Gefundener Nutzer aus DB: {}", gefundenerNutzer);
 
-        assertEquals(true, gefundenerNutzer != null);
-        assertEquals(true, gefundenerNutzer.getName().equals("Son Goku"));
-        assertEquals(true, gefundenerNutzer.getId() != null);
+        assertNotNull(gefundenerNutzer);
+        assertEquals("Son Goku", gefundenerNutzer.getName());
+        assertNotNull(gefundenerNutzer.getId());
     }
 }
