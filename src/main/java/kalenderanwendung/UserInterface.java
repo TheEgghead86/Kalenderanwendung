@@ -1,4 +1,4 @@
-package kalenderAnwendung;
+package kalenderanwendung;
 import org.apache.commons.lang3.EnumUtils;
 import org.springframework.stereotype.Component;
 

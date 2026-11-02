@@ -1,4 +1,4 @@
-package kalenderAnwendung;
+package kalenderanwendungunittests;
 
 import kalenderAnwendung.domaenen.TestEntity;
 import kalenderAnwendung.domaenen.TestRepository;
@@ -26,8 +26,8 @@ class SqlTestKlasseTest {
     private static final Logger logger = LoggerFactory.getLogger(SqlTestKlasseTest.class);
 
     @Configuration
-    @EnableJpaRepositories(basePackages = "kalenderAnwendung.domaenen")
-    @EntityScan(basePackages = "kalenderAnwendung.domaenen")
+    @EnableJpaRepositories(basePackages = "kalenderanwendung.domaenen")
+    @EntityScan(basePackages = "kalenderanwendung.domaenen")
     static class DatabaseTestConfiguration {
     }
 

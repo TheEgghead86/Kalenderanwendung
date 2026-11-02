@@ -1,4 +1,4 @@
-package kalenderAnwendung;
+package kalenderanwendung;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
@@ -7,8 +7,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
 
-import static kalenderAnwendung.DataBaseControl.startDatabaseAutomatically;
-
+import static kalenderanwendung.DataBaseControl.startDatabaseAutomatically;
 
 @SpringBootApplication
 @SuppressWarnings("PMD.SystemPrintln")
