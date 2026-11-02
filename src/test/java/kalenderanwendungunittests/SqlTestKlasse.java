@@ -1,7 +1,7 @@
 package kalenderanwendungunittests;
 
-import kalenderAnwendung.domaenen.TestEntity;
-import kalenderAnwendung.domaenen.TestRepository;
+import kalenderanwendung.domaenen.TestEntity;
+import kalenderanwendung.domaenen.TestRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;

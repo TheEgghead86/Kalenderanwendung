@@ -7,8 +7,6 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
 
-import static kalenderanwendung.DataBaseControl.startDatabaseAutomatically;
-
 @SpringBootApplication
 @SuppressWarnings("PMD.SystemPrintln")
 public class KalenderAnwendung implements CommandLineRunner {
@@ -21,7 +19,7 @@ public class KalenderAnwendung implements CommandLineRunner {
         this.dataBaseControl = dataBaseControl;
     }
     public static void main(String[] args) {
-        startDatabaseAutomatically();
+        DataBaseControl.startDatabaseAutomatically();
         SpringApplication.run(KalenderAnwendung.class, args);
     }
 
@@ -57,6 +55,7 @@ public class KalenderAnwendung implements CommandLineRunner {
                 dataBaseControl.stopDatabaseDirectly();
                 running = false;
                 System.exit(0);
+                scanner.close();
             }
         }
     }
