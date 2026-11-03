@@ -1,6 +1,6 @@
 package kalenderAnwendung;
 //TEMPORÄRE LÖSUNG:
-// WIRD NACH DB-ANBINDUNG GELÖSCHT!!!
+// WIRD NACH DBANBINDUNG GELÖSCHT!!!
 public enum testNutzerTEMP {
     Rudolf,
     Kazooie,
