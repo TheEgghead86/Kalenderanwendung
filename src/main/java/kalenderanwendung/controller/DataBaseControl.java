@@ -1,4 +1,4 @@
-package kalenderAnwendung;
+package kalenderanwendung.controller;
 
 import org.springframework.stereotype.Component;
 
