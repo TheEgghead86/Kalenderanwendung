@@ -3,6 +3,7 @@ package kalenderanwendungtest;
 import kalenderanwendung.domaenen.kalender.KalenderRepository;
 import kalenderanwendung.domaenen.user.UserRepository;
 import kalenderanwendung.domaenen.user.UserService;
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,8 +16,6 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.test.annotation.Rollback;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
 @DataJpaTest
@@ -54,6 +53,6 @@ public class UserServiceTest {
     void emailExistsTest() {
         boolean result = userService.checkIfUserExists("DasIstEineMail@mail.com");
 
-        assertTrue(result);
+        Assertions.assertThat(result).isTrue();
     }
 }

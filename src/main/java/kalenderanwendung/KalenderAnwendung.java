@@ -1,12 +1,12 @@
 package kalenderanwendung;
 
 import kalenderanwendung.controller.CliController;
+import kalenderanwendung.controller.DataBaseControl;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-import static kalenderanwendung.controller.DataBaseControl.startDatabaseAutomatically;
-//test
+
 @SpringBootApplication
 public class KalenderAnwendung implements CommandLineRunner {
 
@@ -17,7 +17,7 @@ public class KalenderAnwendung implements CommandLineRunner {
     }
 
     public static void main(String[] args) {
-        startDatabaseAutomatically();
+        DataBaseControl.startDatabaseAutomatically();
         SpringApplication.run(KalenderAnwendung.class, args);
     }
 

@@ -2,6 +2,7 @@ package kalenderanwendungtest;
 
 import kalenderanwendung.domaenen.test.TestEntity;
 import kalenderanwendung.domaenen.test.TestRepository;
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
@@ -15,8 +16,6 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.test.annotation.Rollback;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -56,10 +55,10 @@ public class SqlTest {
 
         logger.info("Gefundener Nutzer aus DB: {}", gefundenerNutzer);
 
-        assertThat(gefundenerNutzer.getId()).isNotNull();
-        assertThat(gefundenerNutzer).isNotNull();
+        Assertions.assertThat(gefundenerNutzer.getId()).isNotNull();
+        Assertions.assertThat(gefundenerNutzer).isNotNull();
 
-        assertThat(gefundenerNutzer.getName()).isEqualTo("Sol Badguy");
+        Assertions.assertThat(gefundenerNutzer.getName()).isEqualTo("Sol Badguy");
 
         testRepository.delete(gefundenerNutzer);
     }
@@ -71,9 +70,9 @@ public class SqlTest {
 
         logger.info("Gefundener Nutzer aus DB: {}", gefundenerNutzer);
 
-        assertThat(gefundenerNutzer).isNotNull();
-        assertThat(gefundenerNutzer.getName()).isEqualTo("Son Goku");
-        assertThat(gefundenerNutzer.getId()).isNotNull();
+        Assertions.assertThat(gefundenerNutzer).isNotNull();
+        Assertions.assertThat(gefundenerNutzer.getName()).isEqualTo("Son Goku");
+        Assertions.assertThat(gefundenerNutzer.getId()).isNotNull();
     }
 
     @Test
@@ -82,8 +81,8 @@ public class SqlTest {
 
         logger.info("Gefundener Nutzer aus DB: {}", gefundenerNutzer);
 
-        assertThat(gefundenerNutzer).isNotNull();
-        assertThat(gefundenerNutzer.getName()).isEqualTo("Son Goku");
-        assertThat(gefundenerNutzer.getId()).isNotNull();
+        Assertions.assertThat(gefundenerNutzer).isNotNull();
+        Assertions.assertThat(gefundenerNutzer.getName()).isEqualTo("Son Goku");
+        Assertions.assertThat(gefundenerNutzer.getId()).isNotNull();
     }
 }
