@@ -56,17 +56,8 @@ public class UserServiceTest {
         }
     }
 
-
     @Test
-    void ShowUsernameAndCalenderId() {
-        UserEntity user = userRepository.findByVorname("Nujabes");
-        KalenderEntity kalender = kalenderRepository.findKalenderByUserId(user.getId());
-
-        logger.info("Gefundener Nutzer: {} {}", user.getVorname(), user.getNachname());
-        logger.info("Kalender ID: {}", kalender.getId());
-    }
-    @Test
-    void EmailExistsTest() {
+    void emailExistsTest() {
         boolean result = userService.checkIfUserExists("DasIstEineMail@mail.com");
 
         assertEquals(true, result);
