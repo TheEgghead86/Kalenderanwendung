@@ -1,5 +1,5 @@
 package kalenderAnwendung;
-import org.apache.commons.lang3.EnumUtils;
+import kalenderAnwendung.domaenen.user.UserRepository;
 import org.springframework.stereotype.Component;
 
 import java.util.Scanner;
@@ -7,20 +7,26 @@ import java.util.Scanner;
 @Component
 public class UserInterface {
 
+    private final UserRepository userRepository;
+
+    public UserInterface(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
     public String userChoice(Scanner sc){
         boolean isValid = true;
-        String username = "";
+        String email = "";
 
         while(isValid) {
-            System.out.println("Nutzernamen eingeben");
-            username = sc.nextLine();
-            if (EnumUtils.isValidEnumIgnoreCase(testNutzerTEMP.class, username)) {
+            System.out.println("Email eingeben");
+            email = sc.nextLine();
+            if (userRepository.existsByEmail(email)) {
                 isValid = false;
             } else {
                 System.out.println("Ungueltiger Nutzer");
             }
         }
-        return username;
+        return userRepository.getByEmail(email).getVorname();
     }
 
     public static void mainWindow(String username) {

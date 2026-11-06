@@ -1,6 +1,8 @@
 package kalenderAnwendung.domaenen.user;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import kalenderAnwendung.domaenen.kalender.KalenderEntity;
 import kalenderAnwendung.domaenen.terminTeilnehmerEntity.TerminTeilnehmerEntity;
 
@@ -21,8 +23,10 @@ public class UserEntity {
     @OneToMany(mappedBy = "userEntity", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<KalenderEntity> kalenderListe;
 
+    @NotBlank(message = "Die E-Mail-Adresse darf nicht leer sein.")
+    @Email(message = "Die E-Mail-Adresse hat ein ungültiges Format (z.B. beispiel@domain.com).")
     @Column(name = "email", unique = true, nullable = false)
-    private String e_mail;
+    private String email;
 
     @OneToMany(mappedBy = "userEntity", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<TerminTeilnehmerEntity> terminTeilnehmerListe;
@@ -60,12 +64,12 @@ public class UserEntity {
         this.kalenderListe = kalenderListe;
     }
 
-    public String getE_mail() {
-        return e_mail;
+    public String getEmail() {
+        return email;
     }
 
-    public void setE_mail(String e_mail) {
-        this.e_mail = e_mail;
+    public void setEmail(String e_mail) {
+        this.email = e_mail;
     }
 
     public List<TerminTeilnehmerEntity> getTerminTeilnehmerListe() {

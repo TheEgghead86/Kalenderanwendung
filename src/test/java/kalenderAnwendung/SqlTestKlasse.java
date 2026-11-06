@@ -21,9 +21,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
-class SqlTestKlasseTest {
+public class SqlTestKlasse {
 
-    private static final Logger logger = LoggerFactory.getLogger(SqlTestKlasseTest.class);
+    private static final Logger logger = LoggerFactory.getLogger(SqlTestKlasse.class);
 
     @Configuration
     @EnableJpaRepositories(basePackages = "kalenderAnwendung.domaenen")

@@ -4,21 +4,17 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-import java.util.Scanner;
-
 import static kalenderAnwendung.DataBaseControl.startDatabaseAutomatically;
-
 
 @SpringBootApplication
 public class KalenderAnwendung implements CommandLineRunner {
 
-    private final UserInterface userInterface;
-    private final DataBaseControl dataBaseControl;
+    private final CliController cliController;
 
-    public KalenderAnwendung(UserInterface userInterface, DataBaseControl dataBaseControl) {
-        this.userInterface = userInterface;
-        this.dataBaseControl = dataBaseControl;
+    public KalenderAnwendung(CliController cliController) {
+        this.cliController = cliController;
     }
+
     public static void main(String[] args) {
         startDatabaseAutomatically();
         SpringApplication.run(KalenderAnwendung.class, args);
@@ -26,37 +22,6 @@ public class KalenderAnwendung implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        Scanner scanner = new Scanner(System.in);
-        String username = userInterface.userChoice(scanner);
-        boolean running = true;
-
-        while (running) {
-            userInterface.mainWindow(username);
-
-            String input = scanner.nextLine();
-
-            if (input.equals("1")) {
-                System.out.println("Kalender anezeigen");
-
-            } else if (input.equals("2")) {
-                userInterface.subWindowEditCalender();
-
-                String subInput = scanner.nextLine();
-                switch (subInput) {
-                    case "1" -> System.out.println("Schnittstelle zu UC1");
-                    case "2" -> System.out.println("Schnittstelle zu UC2");
-                    case "3" -> System.out.println("Schnittstelle zu UC3");
-                    default -> System.out.println("Unegueltige Eingabe");
-                }
-            } else if (input.equals("3")) {
-                userInterface.userChoice(scanner);
-
-            } else if (input.equals("4")) {
-                System.out.println("Anwendung wird beendet...");
-                dataBaseControl.stopDatabaseDirectly();
-                running = false;
-                System.exit(0);
-            }
-        }
+        cliController.start();
     }
 }
