@@ -69,8 +69,6 @@ jobs:
           ruleSets: 'rulesets/java/quickstart.xml'
           sourcePath: 'src'
           analyzeModifiedFilesOnly: 'false'
-          outputFormat: 'sarif'
-          reportFile: 'pmd-report.sarif'
 
       - name: Abbruch bei PMD Verletzungen
         run: |
