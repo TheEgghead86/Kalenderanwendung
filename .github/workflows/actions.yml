@@ -64,9 +64,10 @@ jobs:
           ruleSets: 'rulesets/java/quickstart.xml'
           sourcePath: 'src'
           analyzeModifiedFilesOnly: 'false'
+          outputFormat: 'sarif'
+          reportFile: 'pmd-report.sarif'
 
       - name: Abbruch bei PMD Verletzungen
-        if: always()
         run: |
           if [ -f pmd-report.sarif ]; then
             violations=$(jq '[.runs[].results[]?] | length' pmd-report.sarif)
@@ -76,4 +77,7 @@ jobs:
               echo "::error::PMD found $violations violations!"
               exit 1
             fi
+          else
+            echo "Kein PMD-Report gefunden."
+            exit 1
           fi
