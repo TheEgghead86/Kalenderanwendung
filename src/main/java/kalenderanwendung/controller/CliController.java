@@ -1,5 +1,6 @@
-package kalenderanwendung;
+package kalenderanwendung.controller;
 
+import kalenderanwendung.ui.UserInterface;
 import kalenderanwendung.domaenen.user.UserService;
 import org.springframework.stereotype.Component;
 

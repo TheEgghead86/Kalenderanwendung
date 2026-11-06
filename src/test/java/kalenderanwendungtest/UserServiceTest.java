@@ -1,4 +1,4 @@
-package kalenderanwendung;
+package kalenderanwendungtest;
 
 import kalenderanwendung.domaenen.kalender.KalenderEntity;
 import kalenderanwendung.domaenen.kalender.KalenderRepository;

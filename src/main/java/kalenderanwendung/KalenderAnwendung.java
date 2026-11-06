@@ -1,10 +1,11 @@
 package kalenderanwendung;
 
+import kalenderanwendung.controller.CliController;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-import static kalenderanwendung.DataBaseControl.startDatabaseAutomatically;
+import static kalenderanwendung.controller.DataBaseControl.startDatabaseAutomatically;
 
 @SpringBootApplication
 public class KalenderAnwendung implements CommandLineRunner {

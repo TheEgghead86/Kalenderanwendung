@@ -1,4 +1,4 @@
-package kalenderanwendung;
+package kalenderanwendung.configs;
 
 import kalenderanwendung.domaenen.user.UserEntity;
 import kalenderanwendung.domaenen.user.UserRepository;

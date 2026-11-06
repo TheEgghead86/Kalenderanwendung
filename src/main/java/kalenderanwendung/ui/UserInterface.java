@@ -1,4 +1,4 @@
-package kalenderanwendung;
+package kalenderanwendung.ui;
 import kalenderanwendung.domaenen.user.UserRepository;
 import org.springframework.stereotype.Component;
 
