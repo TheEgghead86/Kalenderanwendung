@@ -25,13 +25,18 @@ jobs:
       - name: Docker Compose im Hintergrund starten
         run: docker compose up -d
 
-      - name: Warten, bis PostgreSQL bereit ist
+      - name: Warten, bis PostgreSQL vollständig bereit ist
         run: |
           echo "Warte auf Datenbank-Start..."
           until docker compose exec -T postgres-db pg_isready -U kalenderMaster -d KAW_APP; do
             sleep 1
           done
-          echo "PostgreSQL ist betriebsbereit!"
+          echo "Port ist offen, prüfe ob Queries möglich sind..."
+          until docker compose exec -T postgres-db psql -U kalenderMaster -d KAW_APP -c "SELECT 1;" > /dev/null 2>&1; do
+            echo "Datenbank nimmt noch keine Queries entgegen..."
+            sleep 1
+          done
+          echo "PostgreSQL ist voll betriebsbereit!"
 
       - name: JUnit Tests ausführen (Maven)
         run: mvn test
