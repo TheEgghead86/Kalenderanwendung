@@ -6,7 +6,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 import static kalenderanwendung.controller.DataBaseControl.startDatabaseAutomatically;
-
+//test
 @SpringBootApplication
 public class KalenderAnwendung implements CommandLineRunner {
 
