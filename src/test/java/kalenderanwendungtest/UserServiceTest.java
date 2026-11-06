@@ -40,7 +40,7 @@ public class UserServiceTest {
 
     @Configuration
     @EnableJpaRepositories(basePackages = "kalenderanwendung.domaenen")
-    @EntityScan(basePackages = "kalenderAnwendung.domaenen")
+    @EntityScan(basePackages = "kalenderanwendung.domaenen")
     static class DatabaseTestConfiguration {
     }
 
