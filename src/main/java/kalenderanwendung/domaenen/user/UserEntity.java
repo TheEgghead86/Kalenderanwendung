@@ -1,10 +1,10 @@
-package kalenderAnwendung.domaenen.user;
+package kalenderanwendung.domaenen.user;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import kalenderAnwendung.domaenen.kalender.KalenderEntity;
-import kalenderAnwendung.domaenen.terminTeilnehmerEntity.TerminTeilnehmerEntity;
+import kalenderanwendung.domaenen.kalender.KalenderEntity;
+import kalenderanwendung.domaenen.terminteilnehmerentity.TerminTeilnehmerEntity;
 
 import java.util.List;
 
@@ -68,8 +68,8 @@ public class UserEntity {
         return email;
     }
 
-    public void setEmail(String e_mail) {
-        this.email = e_mail;
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public List<TerminTeilnehmerEntity> getTerminTeilnehmerListe() {

@@ -1,8 +1,8 @@
-package kalenderAnwendung.domaenen.termin;
+package kalenderanwendung.domaenen.termin;
 
 import jakarta.persistence.*;
-import kalenderAnwendung.domaenen.kalender.KalenderEntity;
-import kalenderAnwendung.domaenen.terminTeilnehmerEntity.TerminTeilnehmerEntity;
+import kalenderanwendung.domaenen.kalender.KalenderEntity;
+import kalenderanwendung.domaenen.terminteilnehmerentity.TerminTeilnehmerEntity;
 
 import java.sql.Timestamp;
 import java.util.List;
@@ -22,10 +22,8 @@ public class TerminEntity {
 
     private Timestamp ende;
 
-    @Column(columnDefinition = "BOOLEAN DEFAULT false")
-    private Boolean ist_ganztaegig = false;
-
-    public TerminEntity() {}
+    @Column(name = "ist_ganztaegig",columnDefinition = "BOOLEAN DEFAULT false")
+    private Boolean istGanztaegig = false;
 
     public Integer getId() {
         return id;
@@ -59,12 +57,12 @@ public class TerminEntity {
         this.ende = ende;
     }
 
-    public Boolean getIst_ganztaegig() {
-        return ist_ganztaegig;
+    public Boolean getIstGanztaegig() {
+        return istGanztaegig;
     }
 
-    public void setIst_ganztaegig(Boolean ist_ganztaegig) {
-        this.ist_ganztaegig = ist_ganztaegig;
+    public void setIstGanztaegig(Boolean istGanztaegig) {
+        this.istGanztaegig = istGanztaegig;
     }
 
     @OneToMany(mappedBy = "terminEntity", cascade = CascadeType.ALL, orphanRemoval = true)

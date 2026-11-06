@@ -1,4 +1,4 @@
-package kalenderAnwendung.domaenen.kalender;
+package kalenderanwendung.domaenen.kalender;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -11,8 +11,8 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
-import kalenderAnwendung.domaenen.termin.TerminEntity;
-import kalenderAnwendung.domaenen.user.UserEntity;
+import kalenderanwendung.domaenen.termin.TerminEntity;
+import kalenderanwendung.domaenen.user.UserEntity;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.sql.Timestamp;
@@ -34,12 +34,12 @@ public class KalenderEntity {
     private List<TerminEntity> terminListe;
 
     @CreationTimestamp
-    private Timestamp erstellt_am;
+    @Column( name = "erstellt_am")
+    private Timestamp erstelltAm;
 
     @Column( name = "ist_gelöscht", columnDefinition = "BOOLEAN DEFAULT false")
-    private Boolean ist_geloescht = false;
+    private Boolean istGeloescht = false;
 
-    public KalenderEntity() {}
 
     public Integer getId() {
         return id;
@@ -65,19 +65,19 @@ public class KalenderEntity {
         this.terminListe = terminListe;
     }
 
-    public Timestamp getErstellt_am() {
-        return erstellt_am;
+    public Timestamp getErstelltAm() {
+        return erstelltAm;
     }
 
-    public void setErstellt_am(Timestamp erstellt) {
-        this.erstellt_am = erstellt;
+    public void setErstelltam(Timestamp erstelltAm) {
+        this.erstelltAm = erstelltAm;
     }
 
-    public Boolean getIst_geloescht() {
-        return ist_geloescht;
+    public Boolean getIstgeloescht() {
+        return istGeloescht;
     }
 
-    public void setIst_geloescht(Boolean ist_geloescht) {
-        this.ist_geloescht = ist_geloescht;
+    public void setIstgeloescht(Boolean istGeloescht) {
+        this.istGeloescht = istGeloescht;
     }
 }

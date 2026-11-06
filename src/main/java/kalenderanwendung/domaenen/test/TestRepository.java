@@ -1,4 +1,4 @@
-package kalenderAnwendung.domaenen.test;
+package kalenderanwendung.domaenen.test;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;

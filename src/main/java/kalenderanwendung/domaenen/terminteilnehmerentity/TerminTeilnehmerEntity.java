@@ -1,8 +1,8 @@
-package kalenderAnwendung.domaenen.terminTeilnehmerEntity;
+package kalenderanwendung.domaenen.terminteilnehmerentity;
 
 import jakarta.persistence.*;
-import kalenderAnwendung.domaenen.termin.TerminEntity;
-import kalenderAnwendung.domaenen.user.UserEntity;
+import kalenderanwendung.domaenen.termin.TerminEntity;
+import kalenderanwendung.domaenen.user.UserEntity;
 
 @Entity
 @Table(name = "termin_teilnehmer")
@@ -23,8 +23,6 @@ public class TerminTeilnehmerEntity {
 
     @Column(name = "teilgenommen", columnDefinition = "BOOLEAN DEFAULT false")
     private Boolean teilgenommen = false;
-
-    public TerminTeilnehmerEntity() {}
 
     public TerminTeilnehmerId getId() {
         return id;

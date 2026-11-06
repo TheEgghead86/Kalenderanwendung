@@ -1,10 +1,10 @@
-package kalenderAnwendung;
+package kalenderanwendung;
 
-import kalenderAnwendung.domaenen.kalender.KalenderEntity;
-import kalenderAnwendung.domaenen.kalender.KalenderRepository;
-import kalenderAnwendung.domaenen.user.UserEntity;
-import kalenderAnwendung.domaenen.user.UserRepository;
-import kalenderAnwendung.domaenen.user.UserService;
+import kalenderanwendung.domaenen.kalender.KalenderEntity;
+import kalenderanwendung.domaenen.kalender.KalenderRepository;
+import kalenderanwendung.domaenen.user.UserEntity;
+import kalenderanwendung.domaenen.user.UserRepository;
+import kalenderanwendung.domaenen.user.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
@@ -39,7 +39,7 @@ public class UserServiceTest {
     private UserService userService;
 
     @Configuration
-    @EnableJpaRepositories(basePackages = "kalenderAnwendung.domaenen")
+    @EnableJpaRepositories(basePackages = "kalenderanwendung.domaenen")
     @EntityScan(basePackages = "kalenderAnwendung.domaenen")
     static class DatabaseTestConfiguration {
     }

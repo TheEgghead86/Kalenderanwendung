@@ -1,4 +1,4 @@
-package kalenderAnwendung.domaenen.test;
+package kalenderanwendung.domaenen.test;
 
 import jakarta.persistence.*;
 
@@ -12,8 +12,6 @@ public class TestEntity {
     private String name;
 
     private String favoriteColor;
-
-    public TestEntity() {}
 
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }

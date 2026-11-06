@@ -1,9 +1,9 @@
-package kalenderAnwendung.domaenen.user;
+package kalenderanwendung.domaenen.user;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface UserRepository extends JpaRepository<UserEntity, Integer> {
-    UserEntity findByNachname(String Nachname);
+    UserEntity findByNachname(String nachname);
 
     UserEntity findByVorname(String vorname);
     UserEntity findByEmail(String email);

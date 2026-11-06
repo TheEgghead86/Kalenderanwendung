@@ -1,4 +1,4 @@
-package kalenderAnwendung.domaenen.terminTeilnehmerEntity;
+package kalenderanwendung.domaenen.terminteilnehmerentity;
 
 import jakarta.persistence.Embeddable;
 import java.io.Serializable;
@@ -9,13 +9,6 @@ public class TerminTeilnehmerId implements Serializable {
 
     private Integer terminId;
     private Integer userId;
-
-    public TerminTeilnehmerId() {}
-
-    public TerminTeilnehmerId(Integer terminId, Integer userId) {
-        this.terminId = terminId;
-        this.userId = userId;
-    }
 
     public Integer getTerminId() {
         return terminId;
@@ -35,8 +28,12 @@ public class TerminTeilnehmerId implements Serializable {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
         TerminTeilnehmerId that = (TerminTeilnehmerId) o;
         return Objects.equals(terminId, that.terminId) && Objects.equals(userId, that.userId);
     }

@@ -1,8 +1,8 @@
-package kalenderAnwendung.domaenen.user;
+package kalenderanwendung.domaenen.user;
 
 import jakarta.transaction.Transactional;
-import kalenderAnwendung.domaenen.kalender.KalenderEntity;
-import kalenderAnwendung.domaenen.kalender.KalenderRepository;
+import kalenderanwendung.domaenen.kalender.KalenderEntity;
+import kalenderanwendung.domaenen.kalender.KalenderRepository;
 import org.springframework.stereotype.Service;
 
 @Service

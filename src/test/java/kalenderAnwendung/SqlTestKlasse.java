@@ -1,7 +1,7 @@
-package kalenderAnwendung;
+package kalenderanwendung;
 
-import kalenderAnwendung.domaenen.test.TestEntity;
-import kalenderAnwendung.domaenen.test.TestRepository;
+import kalenderanwendung.domaenen.test.TestEntity;
+import kalenderanwendung.domaenen.test.TestRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
@@ -26,7 +26,7 @@ public class SqlTestKlasse {
     private static final Logger logger = LoggerFactory.getLogger(SqlTestKlasse.class);
 
     @Configuration
-    @EnableJpaRepositories(basePackages = "kalenderAnwendung.domaenen")
+    @EnableJpaRepositories(basePackages = "kalenderanwendung.domaenen")
     @EntityScan(basePackages = "kalenderAnwendung.domaenen")
     static class DatabaseTestConfiguration {
     }

@@ -1,8 +1,8 @@
-package kalenderAnwendung;
+package kalenderanwendung;
 
-import kalenderAnwendung.domaenen.user.UserEntity;
-import kalenderAnwendung.domaenen.user.UserRepository;
-import kalenderAnwendung.domaenen.user.UserService;
+import kalenderanwendung.domaenen.user.UserEntity;
+import kalenderanwendung.domaenen.user.UserRepository;
+import kalenderanwendung.domaenen.user.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
@@ -14,6 +14,7 @@ public class DemoDataConfig {
     Logger logger = LoggerFactory.getLogger(DemoDataConfig.class);
 
     @Bean
+    @SuppressWarnings("PMD.GuardLogStatement")
     CommandLineRunner initDemoUsers(UserService userService, UserRepository userRepository) {
         return args -> {
             logger.info("Beispiel Daten werden geprüft...");

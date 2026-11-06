@@ -1,5 +1,5 @@
-package kalenderAnwendung;
-import kalenderAnwendung.domaenen.user.UserRepository;
+package kalenderanwendung;
+import kalenderanwendung.domaenen.user.UserRepository;
 import org.springframework.stereotype.Component;
 
 import java.util.Scanner;

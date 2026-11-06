@@ -1,5 +1,6 @@
-package kalenderAnwendung;
-import kalenderAnwendung.domaenen.user.UserService;
+package kalenderanwendung;
+
+import kalenderanwendung.domaenen.user.UserService;
 import org.springframework.stereotype.Component;
 
 import java.util.Scanner;
@@ -7,28 +8,27 @@ import java.util.Scanner;
 @Component
 public class CliController {
 
-        private final UserInterface userInterface;
-        private final DataBaseControl dataBaseControl;
-        private final UserService userService;
+    private final UserInterface userInterface;
+    private final DataBaseControl dataBaseControl;
+    private final UserService userService;
 
-        public CliController(UserInterface userInterface,
-                                 DataBaseControl dataBaseControl,
-                                 UserService userService) {
-            this.userInterface = userInterface;
-            this.dataBaseControl = dataBaseControl;
-            this.userService = userService;
-        }
+    public CliController(UserInterface userInterface,
+                         DataBaseControl dataBaseControl,
+                         UserService userService) {
+        this.userInterface = userInterface;
+        this.dataBaseControl = dataBaseControl;
+        this.userService = userService;
+    }
 
-        public void start() {
-            Scanner scanner = new Scanner(System.in);
-
+    public void start() {
+        try (Scanner scanner = new Scanner(System.in)) {
             System.out.println("Kalender Anwendung");
             System.out.println("1. Neuer Nutzer");
             System.out.println("2. Login");
 
             String input = scanner.nextLine();
 
-            if (input.equals("1")) {
+            if ("1".equals(input)) {
                 System.out.println("Vorname: ");
                 String name = scanner.nextLine();
 
@@ -66,10 +66,10 @@ public class CliController {
                         System.out.println("Anwendung wird beendet...");
                         dataBaseControl.stopDatabaseDirectly();
                         running = false;
-                        System.exit(0);
                     }
                     default -> System.out.println("Unegueltige Eingabe");
                 }
             }
         }
     }
+}
