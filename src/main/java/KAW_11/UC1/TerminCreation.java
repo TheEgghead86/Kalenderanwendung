@@ -3,14 +3,16 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
-import java.util.*;
+import java.util.Scanner;
+import java.util.List;
+import java.util.ArrayList;
 
-public class UC1 {
+public class TerminCreation {
     private static final DateTimeFormatter FORMAT = DateTimeFormatter
             .ofPattern("dd.MM.uuuu HH:mm")
             .withResolverStyle(ResolverStyle.STRICT);
 
-    public Termin erstellen(Scanner scanner, String terminOwner) {
+    public Termin create(Scanner scanner, String terminOwner) {
 
         //ist ein TerminOwner vorhanden
         if (terminOwner == null || terminOwner.isBlank()) {
@@ -20,20 +22,20 @@ public class UC1 {
         //starte den Termin-Erstellung-Vorgang
         System.out.println("=== Termin erstellen ===");
         //Titel dard nicht blank/null sein
-        String titel = pflichtText(scanner, "Titel: ");
+        String titel = mandatoryText(scanner, "Titel: ");
         //Eingabe des Termin-Starts
-        LocalDateTime begin = zeitpunkt(scanner, "Beginn (TT.MM.JJJJ HH:mm): ");
+        LocalDateTime begin = time(scanner, "Beginn (TT.MM.JJJJ HH:mm): ");
         //Eingabe Termin-Ende //Pruefung auf Ende vor Beginn
         LocalDateTime end;
         do {
-            end = zeitpunkt(scanner, "Ende (TT.MM.JJJJ HH:mm): ");
+            end = time(scanner, "Ende (TT.MM.JJJJ HH:mm): ");
             if (!end.isAfter(begin)) {
                 System.out.println("Das Ende muss nach dem Beginn liegen.");
             }
         } while (!end.isAfter(begin));
 
-        String beschreibung = zeile(scanner, "Beschreibung (optional): ");
-        String eingabe = zeile(scanner,
+        String beschreibung = line(scanner, "Beschreibung (optional): ");
+        String eingabe = line(scanner,
                 "Teilnehmer, durch Komma getrennt (optional): ");
         List<String> teilnehmer = new ArrayList<>();
         for (String name : eingabe.split(",")) {
@@ -42,15 +44,17 @@ public class UC1 {
             }
         }
 
+        System.out.println("Terminobjekt wird erstellt: " + titel);
+
         // Das Objekt wird erst nach vollständiger Eingabe erzeugt.
         return new Termin(terminOwner, titel, begin, end,
                 beschreibung, List.copyOf(teilnehmer));
     }
 
-    private static LocalDateTime zeitpunkt(Scanner scanner, String frage) {
+    private static LocalDateTime time(Scanner scanner, String frage) {
         while (true) {
             try {
-                return LocalDateTime.parse(zeile(scanner, frage), FORMAT);
+                return LocalDateTime.parse(line(scanner, frage), FORMAT);
             } catch (DateTimeParseException e) {
                 System.out.println(
                         "Ungültiger Zeitpunkt. Beispiel: 05.11.2026 14:30");
@@ -58,9 +62,9 @@ public class UC1 {
         }
     }
 
-    private static String pflichtText(Scanner scanner, String frage) {
+    private static String mandatoryText(Scanner scanner, String frage) {
         while (true) {
-            String text = zeile(scanner, frage);
+            String text = line(scanner, frage);
             if (!text.isBlank()) {
                 return text;
             }
@@ -68,7 +72,7 @@ public class UC1 {
         }
     }
 
-    private static String zeile(Scanner scanner, String frage) {
+    private static String line(Scanner scanner, String frage) {
         System.out.print(frage);
         if (!scanner.hasNextLine()) {
             throw new IllegalStateException(
@@ -77,12 +81,5 @@ public class UC1 {
         return scanner.nextLine().strip();
     }
 
-    // Separater Einstieg zum Ausprobieren ohne Spring und Datenbank.
-    public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
-        String owner = pflichtText(scanner, "Terminbesitzer: ");
-        Termin termin = new UC1().erstellen(scanner, owner);
-        System.out.println("Terminobjekt erstellt: " + termin.getTitel());
-    }
 }
 
