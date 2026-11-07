@@ -1,8 +1,10 @@
 package KAW_11.UC1;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Date;
+import java.util.List;
 
-public class Termin extends Main{
+public class Termin{
     private String titel;
     private String dateUnforma;
     private LocalDate date;
@@ -18,6 +20,10 @@ public class Termin extends Main{
         this.date = date;
         this.notiz = notiz;
         this.titel = titel;
+    }
+
+    public <E> Termin(String terminOwner, String titel, LocalDateTime begin, LocalDateTime end, String beschreibung, List<E> es) {
+
     }
 
     public String getNotiz() {

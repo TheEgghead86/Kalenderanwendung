@@ -1,7 +1,7 @@
 package kalenderAnwendung;
 
 import KAW_11.UC1.Termin;
-import KAW_11.UC1.UC1;
+import KAW_11.UC1.TerminCreation;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -46,9 +46,8 @@ public class KalenderAnwendung implements CommandLineRunner {
                 String subInput = scanner.nextLine();
                 switch (subInput) {
                     case "1" -> {
-                        UC1 uc1 = new UC1();
-                        Termin termin = uc1.erstellen(scanner, username);
-                        System.out.println("Terminobjekt erstellt: " + termin.getTitel());
+                        TerminCreation uc1 = new TerminCreation();
+                        Termin termin = uc1.create(scanner, username);
                     }
                     case "2" -> System.out.println("Schnittstelle zu UC2");
                     case "3" -> System.out.println("Schnittstelle zu UC3");
