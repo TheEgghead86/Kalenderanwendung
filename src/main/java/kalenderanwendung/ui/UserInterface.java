@@ -13,7 +13,7 @@ public class UserInterface {
         this.userRepository = userRepository;
     }
 
-    public String userChoice(Scanner sc){
+    public String bentuzerAnmeldung(Scanner sc){
         boolean isValid = true;
         String email = "";
 
@@ -29,7 +29,7 @@ public class UserInterface {
         return userRepository.getByEmail(email).getVorname();
     }
 
-    public static void mainWindow(String username) {
+    public static void hauptFenster(String username) {
 
         System.out.println("Hallo " + username);
 
@@ -43,7 +43,7 @@ public class UserInterface {
 
     }
 
-    public static void subWindowEditCalender() {
+    public static void kalenderBearbeiten() {
         System.out.println("1. Termin erstellen");
 
         System.out.println("2. Termin löschen");

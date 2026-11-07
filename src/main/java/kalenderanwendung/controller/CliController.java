@@ -42,18 +42,18 @@ public class CliController {
                 userService.erstelleUserMitKalender(name, lastName, email);
             }
 
-            String username = userInterface.userChoice(scanner);
+            String username = userInterface.bentuzerAnmeldung(scanner);
             boolean running = true;
 
             while (running) {
-                userInterface.mainWindow(username);
+                userInterface.hauptFenster(username);
 
                 input = scanner.nextLine();
 
                 switch (input) {
                     case "1" -> System.out.println("Kalender anzeigen");
                     case "2" -> {
-                        userInterface.subWindowEditCalender();
+                        userInterface.kalenderBearbeiten();
                         String subInput = scanner.nextLine();
                         switch (subInput) {
                             case "1" -> System.out.println("Schnittstelle zu UC1");
@@ -62,7 +62,7 @@ public class CliController {
                             default -> System.out.println("Unegueltige Eingabe");
                         }
                     }
-                    case "3" -> userInterface.userChoice(scanner);
+                    case "3" -> userInterface.bentuzerAnmeldung(scanner);
                     case "4" -> {
                         System.out.println("Anwendung wird beendet...");
                         dataBaseControl.stopDatabaseDirectly();
