@@ -6,15 +6,16 @@ import java.util.List;
 
 public class Termin{
     private String titel;
-    private String dateUnforma;
+    private String dateUnformat;
     private LocalDate date;
     private String notiz;
 
-    public Termin(String titel, String dateUnforma, String notiz) {
+    public Termin(String titel, String dateUnformat, String notiz) {
         this.titel = titel;
-        this.dateUnforma = dateUnforma;
+        this.dateUnformat = dateUnformat;
         this.notiz = notiz;
     }
+
 
     public Termin(LocalDate date, String notiz, String titel) {
         this.date = date;
@@ -46,8 +47,8 @@ public class Termin{
         return date;
     }
 
-    public void setDateUnforma(String dateUnforma) {
-        this.dateUnforma = dateUnforma;
+    public void setDateUnforma(String dateUnformat) {
+        this.dateUnformat = dateUnformat;
     }
     //wird ein Date hinzugefügt wird bei einem Unformatierten Date dies Formatiert und anschließend in set Date gesteckt
 
