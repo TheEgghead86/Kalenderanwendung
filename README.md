@@ -1,4 +1,14 @@
-## Vorgaben für das Projekt:
+# Kalenderanwendung
+
+Die Kalenderanwendung ist ein Projekt welches im Rahmen vom Modul Erweiterte Programmierung der Hochschule Weserbergland entwickelt wurde. Mit dieser Anwendung kann der Endnutzer einen eigenen Kalender erstellen, wo er dann Termine einstellen/löschen und bearbeiten kann. Die Kalendereinträge können in der TUI beobachtet werden und als eine CSV gedownloaded werden.
+
+# Voraussetzungen.
+
+* Jar wird bei release heruntergeladen
+
+* Docker ist beim Endnutzer heruntergeladen und vor Ausführung der Jar aktiv
+
+## Vorgaben für Entwickler:
 
 ## Commits
 
