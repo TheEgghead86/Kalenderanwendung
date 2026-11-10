@@ -10,7 +10,7 @@ Die Kalenderanwendung ist ein Projekt welches im Rahmen vom Modul Erweiterte Pro
 
 ## Vorgaben für Entwickler:
 
-## Commits
+### Commits
 
 für die Commit messages werden conventional Commits angewendet
 
@@ -21,7 +21,7 @@ Typ arten:
 fix ; feat ; test ; refactor ; style
 
 
-## Branches
+### Branches
 
 Für jede Hauptaufgabe wird ein eigener Feature Branch erstellt -> fest/KAW-NUMMER
 
