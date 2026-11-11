@@ -1,9 +1,14 @@
 package kalenderanwendung.controller;
 
+import kalenderanwendung.AppointmentManagement.Termin;
+import kalenderanwendung.AppointmentManagement.TerminCreation;
 import kalenderanwendung.ui.UserInterface;
 import kalenderanwendung.domaenen.user.UserService;
 import org.springframework.stereotype.Component;
-
+import kalenderanwendung.domaenen.termin.TerminService;
+import kalenderanwendung.domaenen.kalender.KalenderRepository;
+import kalenderanwendung.domaenen.user.UserEntity;
+import kalenderanwendung.domaenen.kalender.KalenderEntity;
 import java.util.Scanner;
 
 @Component
@@ -12,13 +17,19 @@ public class CliController {
     private final UserInterface userInterface;
     private final DataBaseControl dataBaseControl;
     private final UserService userService;
+    private final TerminService terminService;
+    private final KalenderRepository kalenderRepository;
 
     public CliController(UserInterface userInterface,
                          DataBaseControl dataBaseControl,
-                         UserService userService) {
+                         UserService userService,
+                         TerminService terminService,
+                         KalenderRepository kalenderRepository) {
         this.userInterface = userInterface;
         this.dataBaseControl = dataBaseControl;
         this.userService = userService;
+        this.terminService = terminService;
+        this.kalenderRepository = kalenderRepository;
     }
 
     public void start() {
@@ -42,7 +53,10 @@ public class CliController {
                 userService.erstelleUserMitKalender(name, lastName, email);
             }
 
-            String username = userInterface.bentuzerAnmeldung(scanner);
+            UserEntity angemeldeterBenutzer =
+                    userInterface.benutzerAnmelden(scanner);
+
+            String username = angemeldeterBenutzer.getVorname();
             boolean running = true;
 
             while (running) {
@@ -56,13 +70,36 @@ public class CliController {
                         userInterface.kalenderBearbeiten();
                         String subInput = scanner.nextLine();
                         switch (subInput) {
-                            case "1" -> System.out.println("Schnittstelle zu UC1");
+                            case "1" -> {
+                                KalenderEntity kalender =
+                                        kalenderRepository.findKalenderByUserId(
+                                                angemeldeterBenutzer.getId());
+
+                                if (kalender == null) {
+                                    System.out.println("Für diesen Benutzer wurde kein Kalender gefunden.");
+                                    break;
+                                }
+
+                                try {
+                                    Termin termin = new TerminCreation().create(scanner, username);
+
+                                    terminService.speichereTermin(kalender.getId(), termin);
+
+                                    System.out.println("Termin wurde erfolgreich gespeichert.");
+                                } catch (IllegalArgumentException e) {
+                                    System.out.println(
+                                            "Termin konnte nicht gespeichert werden: " + e.getMessage());
+                                }
+                            }
                             case "2" -> System.out.println("Schnittstelle zu UC2");
                             case "3" -> System.out.println("Schnittstelle zu UC3");
                             default -> System.out.println("Unegueltige Eingabe");
                         }
                     }
-                    case "3" -> userInterface.bentuzerAnmeldung(scanner);
+                    case "3" -> {
+                        angemeldeterBenutzer = userInterface.benutzerAnmelden(scanner);
+                        username = angemeldeterBenutzer.getVorname();
+                    }
                     case "4" -> {
                         System.out.println("Anwendung wird beendet...");
                         dataBaseControl.stopDatabaseDirectly();

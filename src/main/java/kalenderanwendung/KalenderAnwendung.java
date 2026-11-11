@@ -5,8 +5,8 @@ import kalenderanwendung.controller.DataBaseControl;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-
-
+//Docker war bei dir nicht anständig installiert
+//habs für dich gefixed :)
 @SpringBootApplication
 public class KalenderAnwendung implements CommandLineRunner {
 

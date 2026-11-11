@@ -1,7 +1,6 @@
-package KAW_11.UC1;
+package kalenderanwendung.AppointmentManagement;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Date;
 import java.util.List;
 
 public class Termin{
@@ -9,6 +8,10 @@ public class Termin{
     private String dateUnformat;
     private LocalDate date;
     private String notiz;
+    private String terminOwner;
+    private LocalDateTime begin;
+    private LocalDateTime end;
+    private List<?> teilnehmer = List.of();
 
     public Termin(String titel, String dateUnformat, String notiz) {
         this.titel = titel;
@@ -23,8 +26,32 @@ public class Termin{
         this.titel = titel;
     }
 
-    public <E> Termin(String terminOwner, String titel, LocalDateTime begin, LocalDateTime end, String beschreibung, List<E> es) {
+    public <E> Termin(String terminOwner, String titel,
+                      LocalDateTime begin, LocalDateTime end,
+                      String beschreibung, List<E> es) {
+        this.terminOwner = terminOwner;
+        this.titel = titel;
+        this.begin = begin;
+        this.end = end;
+        this.date = begin == null ? null : begin.toLocalDate();
+        this.notiz = beschreibung;
+        this.teilnehmer = List.copyOf(es);
+    }
 
+    public String getTerminOwner() {
+        return terminOwner;
+    }
+
+    public LocalDateTime getBegin() {
+        return begin;
+    }
+
+    public LocalDateTime getEnd() {
+        return end;
+    }
+
+    public List<?> getTeilnehmer() {
+        return teilnehmer;
     }
 
     public String getNotiz() {

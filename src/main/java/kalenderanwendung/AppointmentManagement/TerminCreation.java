@@ -1,4 +1,4 @@
-package KAW_11.UC1;
+package kalenderanwendung.AppointmentManagement;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
