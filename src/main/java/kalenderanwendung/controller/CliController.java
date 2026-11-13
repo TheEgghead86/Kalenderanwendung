@@ -1,7 +1,7 @@
 package kalenderanwendung.controller;
 
-import kalenderanwendung.AppointmentManagement.Termin;
-import kalenderanwendung.AppointmentManagement.TerminCreation;
+import kalenderanwendung.appointment_management.Termin;
+import kalenderanwendung.appointment_management.TerminCreation;
 import kalenderanwendung.ui.UserInterface;
 import kalenderanwendung.domaenen.user.UserService;
 import org.springframework.stereotype.Component;

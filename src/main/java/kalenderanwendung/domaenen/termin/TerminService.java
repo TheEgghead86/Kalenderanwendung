@@ -3,7 +3,7 @@ package kalenderanwendung.domaenen.termin;
 import kalenderanwendung.domaenen.kalender.KalenderRepository;
 import org.springframework.stereotype.Service;
 import jakarta.transaction.Transactional;
-import kalenderanwendung.AppointmentManagement.Termin;
+import kalenderanwendung.appointment_management.Termin;
 import kalenderanwendung.domaenen.kalender.KalenderEntity;
 import java.sql.Timestamp;
 

@@ -1,4 +1,4 @@
-package kalenderanwendung.AppointmentManagement;
+package kalenderanwendung.appointment_management;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;

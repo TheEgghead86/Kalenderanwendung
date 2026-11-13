@@ -1,6 +1,6 @@
 package kalenderanwendungtest;
 
-import kalenderanwendung.AppointmentManagement.Termin;
+import kalenderanwendung.appointment_management.Termin;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
