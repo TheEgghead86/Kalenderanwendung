@@ -27,6 +27,11 @@ public class TerminEntity {
     @JoinColumn(name = "kalender_id")
     private KalenderEntity kalenderEntity;
 
+    private String titel;
+
+    @Column(columnDefinition = "TEXT")
+    private String beschreibung;
+
     private Timestamp anfang;
 
     private Timestamp ende;
@@ -83,6 +88,22 @@ public class TerminEntity {
 
     public void setTeilnehmerListe(List<TerminTeilnehmerEntity> teilnehmerListe) {
         this.teilnehmerListe = teilnehmerListe;
+    }
+
+    public String getTitel() {
+        return titel;
+    }
+
+    public void setTitel(String titel) {
+        this.titel = titel;
+    }
+
+    public String getBeschreibung() {
+        return beschreibung;
+    }
+
+    public void setBeschreibung(String beschreibung) {
+        this.beschreibung = beschreibung;
     }
 
 }

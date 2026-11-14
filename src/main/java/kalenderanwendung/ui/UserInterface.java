@@ -1,7 +1,7 @@
 package kalenderanwendung.ui;
 import kalenderanwendung.domaenen.user.UserRepository;
 import org.springframework.stereotype.Component;
-
+import kalenderanwendung.domaenen.user.UserEntity;
 import java.util.Scanner;
 
 @Component
@@ -49,5 +49,20 @@ public class UserInterface {
         System.out.println("2. Termin löschen");
 
         System.out.println("3. Termin anpassen");
+    }
+
+    public UserEntity benutzerAnmelden(Scanner scanner) {
+        while (true) {
+            System.out.println("Email eingeben");
+            String email = scanner.nextLine().strip();
+
+            UserEntity benutzer = userRepository.findByEmail(email);
+
+            if (benutzer != null) {
+                return benutzer;
+            }
+
+            System.out.println("Ungültiger Nutzer");
+        }
     }
 }
