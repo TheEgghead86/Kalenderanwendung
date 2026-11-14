@@ -21,12 +21,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Scanner;
 
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
+import org.junit.jupiter.api.Assertions;
 
 /** Tests der öffentlichen Eingabeschnittstelle, ohne Spring oder Datenbank. */
 @ResourceLock("SYSTEM_OUT")
@@ -71,14 +66,14 @@ class TerminCreationTest {
     @Test
     void uebernimmtAlleEingegebenenDaten() {
         Termin t = erstellen("Besprechung", BEGINN, ENDE, "Raum 2", "Anna, Ben");
-        assertAll(
-                () -> assertEquals("Besprechung", t.getTitel()),
-                () -> assertEquals("owner@example.com", t.getTerminOwner()),
-                () -> assertEquals(LocalDateTime.of(2026, 11, 12, 10, 0), t.getBegin()),
-                () -> assertEquals(LocalDateTime.of(2026, 11, 12, 11, 0), t.getEnd()),
-                () -> assertEquals(LocalDate.of(2026, 11, 12), t.getDate()),
-                () -> assertEquals("Raum 2", t.getNotiz()),
-                () -> assertEquals(List.of("Anna", "Ben"), t.getTeilnehmer()));
+        Assertions.assertAll(
+                () ->  Assertions.assertEquals("Besprechung", t.getTitel()),
+                () ->  Assertions.assertEquals("owner@example.com", t.getTerminOwner()),
+                () ->  Assertions.assertEquals(LocalDateTime.of(2026, 11, 12, 10, 0), t.getBegin()),
+                () ->  Assertions.assertEquals(LocalDateTime.of(2026, 11, 12, 11, 0), t.getEnd()),
+                () ->  Assertions.assertEquals(LocalDate.of(2026, 11, 12), t.getDate()),
+                () ->  Assertions.assertEquals("Raum 2", t.getNotiz()),
+                () ->  Assertions.assertEquals(List.of("Anna", "Ben"), t.getTeilnehmer()));
     }
 
     @ParameterizedTest
@@ -87,8 +82,8 @@ class TerminCreationTest {
     @ValueSource(strings = {" ", "\t", "\n", "\u2003"})
     void lehntFehlendenOderLeerenBesitzerVorDerEingabeAb(String owner) {
         try (Scanner scanner = new Scanner("unverbrauchte Eingabe\n")) {
-            assertThrows(IllegalArgumentException.class, () -> creation.create(scanner, owner));
-            assertEquals("unverbrauchte Eingabe", scanner.nextLine());
+            Assertions.assertThrows(IllegalArgumentException.class, () -> creation.create(scanner, owner));
+            Assertions.assertEquals("unverbrauchte Eingabe", scanner.nextLine());
         }
     }
 
@@ -96,23 +91,23 @@ class TerminCreationTest {
     @ValueSource(strings = {"", "   ", "\t", "\u2003"})
     void fragtNachLeeremTitelErneut(String ungueltig) {
         Termin t = erstellen(ungueltig, "Gültiger Titel", BEGINN, ENDE, "", "");
-        assertEquals("Gültiger Titel", t.getTitel());
-        assertTrue(ausgabeText().contains("Die Eingabe darf nicht leer sein."));
+        Assertions.assertEquals("Gültiger Titel", t.getTitel());
+        Assertions.assertTrue(ausgabeText().contains("Die Eingabe darf nicht leer sein."));
     }
 
     @Test
     void akzeptiertTitelErstNachMehrerenLeerenVersuchen() {
         Termin t = erstellen("", " ", "\t", "Titel", BEGINN, ENDE, "", "");
-        assertEquals("Titel", t.getTitel());
+        Assertions.assertEquals("Titel", t.getTitel());
     }
 
     @Test
     void entferntAeusserenWhitespaceUndErhaeltInnereLeerzeichen() {
         Termin t = erstellen("\u2003 Team  Meeting \t", " " + BEGINN + " ",
                 "\t" + ENDE + " ", "  Notiz  mit Abstand  ", "  Anna , Ben  ");
-        assertEquals("Team  Meeting", t.getTitel());
-        assertEquals("Notiz  mit Abstand", t.getNotiz());
-        assertEquals(List.of("Anna", "Ben"), t.getTeilnehmer());
+        Assertions.assertEquals("Team  Meeting", t.getTitel());
+        Assertions.assertEquals("Notiz  mit Abstand", t.getNotiz());
+        Assertions.assertEquals(List.of("Anna", "Ben"), t.getTeilnehmer());
     }
 
     @ParameterizedTest
@@ -125,8 +120,8 @@ class TerminCreationTest {
     })
     void fragtNachUngueltigemBeginnErneut(String ungueltig) {
         Termin t = erstellen("Titel", ungueltig, BEGINN, ENDE, "", "");
-        assertEquals(LocalDateTime.of(2026, 11, 12, 10, 0), t.getBegin());
-        assertTrue(ausgabeText().contains("Ungültiger Zeitpunkt."));
+        Assertions.assertEquals(LocalDateTime.of(2026, 11, 12, 10, 0), t.getBegin());
+        Assertions.assertTrue(ausgabeText().contains("Ungültiger Zeitpunkt."));
     }
 
     @ParameterizedTest
@@ -137,24 +132,24 @@ class TerminCreationTest {
     })
     void fragtNachUngueltigemEndeErneut(String ungueltig) {
         Termin t = erstellen("Titel", BEGINN, ungueltig, ENDE, "", "");
-        assertEquals(LocalDateTime.of(2026, 11, 12, 11, 0), t.getEnd());
-        assertTrue(ausgabeText().contains("Ungültiger Zeitpunkt."));
+        Assertions.assertEquals(LocalDateTime.of(2026, 11, 12, 11, 0), t.getEnd());
+        Assertions.assertTrue(ausgabeText().contains("Ungültiger Zeitpunkt."));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"12.11.2026 10:00", "12.11.2026 09:59", "11.11.2026 23:59"})
     void fragtBeiEndeVorOderGleichBeginnErneut(String zuFrueh) {
         Termin t = erstellen("Titel", BEGINN, zuFrueh, ENDE, "", "");
-        assertEquals(LocalDateTime.of(2026, 11, 12, 11, 0), t.getEnd());
-        assertTrue(ausgabeText().contains("Das Ende muss nach dem Beginn liegen."));
+        Assertions.assertEquals(LocalDateTime.of(2026, 11, 12, 11, 0), t.getEnd());
+        Assertions.assertTrue(ausgabeText().contains("Das Ende muss nach dem Beginn liegen."));
     }
 
     @Test
     void verarbeitetGemischteFehleingabenBisZumGueltigenZeitraum() {
         Termin t = erstellen("Titel", "falsch", "31.02.2026 10:00", BEGINN,
                 "falsch", BEGINN, "12.11.2026 09:00", ENDE, "", "");
-        assertTrue(t.getEnd().isAfter(t.getBegin()));
-        assertEquals(LocalDateTime.of(2026, 11, 12, 11, 0), t.getEnd());
+        Assertions.assertTrue(t.getEnd().isAfter(t.getBegin()));
+        Assertions.assertEquals(LocalDateTime.of(2026, 11, 12, 11, 0), t.getEnd());
     }
 
     @ParameterizedTest
@@ -167,47 +162,47 @@ class TerminCreationTest {
     })
     void akzeptiertGueltigeGrenzzeiten(String beginn, String ende, String erwartetBegin, String erwartetEnde) {
         Termin t = erstellen("Titel", beginn, ende, "", "");
-        assertEquals(LocalDateTime.parse(erwartetBegin), t.getBegin());
-        assertEquals(LocalDateTime.parse(erwartetEnde), t.getEnd());
+        Assertions.assertEquals(LocalDateTime.parse(erwartetBegin), t.getBegin());
+        Assertions.assertEquals(LocalDateTime.parse(erwartetEnde), t.getEnd());
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"", " ", "\t", "\u2003"})
     void erlaubtLeereBeschreibung(String beschreibung) {
-        assertEquals("", erstellen("Titel", BEGINN, ENDE, beschreibung, "").getNotiz());
+        Assertions.assertEquals("", erstellen("Titel", BEGINN, ENDE, beschreibung, "").getNotiz());
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"", " ", ",", ",,,", " , , \t,"})
     void erzeugtBeiLeererTeilnehmereingabeEineLeereListe(String namen) {
-        assertTrue(erstellen("Titel", BEGINN, ENDE, "", namen).getTeilnehmer().isEmpty());
+        Assertions.assertTrue(erstellen("Titel", BEGINN, ENDE, "", namen).getTeilnehmer().isEmpty());
     }
 
     @Test
     void entferntLeereTeilnehmerUndWhitespace() {
         Termin t = erstellen("Titel", BEGINN, ENDE, "", ", Anna, , Ben ,\t, Cem,,");
-        assertEquals(List.of("Anna", "Ben", "Cem"), t.getTeilnehmer());
+        Assertions.assertEquals(List.of("Anna", "Ben", "Cem"), t.getTeilnehmer());
     }
 
     @Test
     void behaeltTeilnehmerreihenfolgeUndDoppelteNamenBei() {
         Termin t = erstellen("Titel", BEGINN, ENDE, "", "Ben,Anna,Ben");
-        assertEquals(List.of("Ben", "Anna", "Ben"), t.getTeilnehmer());
+        Assertions.assertEquals(List.of("Ben", "Anna", "Ben"), t.getTeilnehmer());
     }
 
     @Test
     void uebernimmtUmlauteUndMehrteiligeNamen() {
         Termin t = erstellen("Ärztliche Rücksprache", BEGINN, ENDE,
                 "Grüße aus Köln", "Jörg Müller, Zoë Weiß");
-        assertEquals("Ärztliche Rücksprache", t.getTitel());
-        assertEquals("Grüße aus Köln", t.getNotiz());
-        assertEquals(List.of("Jörg Müller", "Zoë Weiß"), t.getTeilnehmer());
+        Assertions.assertEquals("Ärztliche Rücksprache", t.getTitel());
+        Assertions.assertEquals("Grüße aus Köln", t.getNotiz());
+        Assertions.assertEquals(List.of("Jörg Müller", "Zoë Weiß"), t.getTeilnehmer());
     }
 
     @Test
     void teilnehmerlisteIstUnveraenderbar() {
         Termin t = erstellen("Titel", BEGINN, ENDE, "", "Anna");
-        assertThrows(UnsupportedOperationException.class, () -> t.getTeilnehmer().clear());
+        Assertions.assertThrows(UnsupportedOperationException.class, () -> t.getTeilnehmer().clear());
     }
 
     @ParameterizedTest
@@ -217,8 +212,8 @@ class TerminCreationTest {
         String input = vorhandeneZeilen == 0 ? ""
                 : String.join("\n", java.util.Arrays.copyOf(vollstaendig, vorhandeneZeilen)) + "\n";
         try (Scanner scanner = new Scanner(input)) {
-            assertThrows(IllegalStateException.class, () -> creation.create(scanner, "Besitzer"));
-            assertFalse(ausgabeText().contains("Terminobjekt wird erstellt:"));
+            Assertions.assertThrows(IllegalStateException.class, () -> creation.create(scanner, "Besitzer"));
+            Assertions.assertFalse(ausgabeText().contains("Terminobjekt wird erstellt:"));
         }
     }
 
@@ -226,7 +221,7 @@ class TerminCreationTest {
     @ValueSource(strings = {"\n", "Titel\nfalsch\n", "Titel\n12.11.2026 10:00\n12.11.2026 10:00\n"})
     void brichtAuchBeiEingabeendeNachFehleingabeAb(String input) {
         try (Scanner scanner = new Scanner(input)) {
-            assertThrows(IllegalStateException.class, () -> creation.create(scanner, "Besitzer"));
+            Assertions.assertThrows(IllegalStateException.class, () -> creation.create(scanner, "Besitzer"));
         }
     }
 
@@ -234,7 +229,7 @@ class TerminCreationTest {
     void laesstScannerFuerDasMenueGeoeffnetUndVerbrauchtKeineWeitereZeile() {
         try (Scanner scanner = new Scanner(eingabe("Titel", BEGINN, ENDE, "", "", "MENUE"))) {
             creation.create(scanner, "Besitzer");
-            assertEquals("MENUE", scanner.nextLine());
+            Assertions.assertEquals("MENUE", scanner.nextLine());
         }
     }
 
@@ -245,13 +240,13 @@ class TerminCreationTest {
         try (Scanner scanner = new Scanner(input)) {
             Termin erster = creation.create(scanner, "Owner 1");
             Termin zweiter = creation.create(scanner, "Owner 2");
-            assertNotSame(erster, zweiter);
-            assertEquals("Erster", erster.getTitel());
-            assertEquals("Zweiter", zweiter.getTitel());
-            assertEquals("Owner 1", erster.getTerminOwner());
-            assertEquals("Owner 2", zweiter.getTerminOwner());
-            assertEquals(List.of("Anna"), erster.getTeilnehmer());
-            assertEquals(List.of("Ben"), zweiter.getTeilnehmer());
+            Assertions.assertNotSame(erster, zweiter);
+            Assertions.assertEquals("Erster", erster.getTitel());
+            Assertions.assertEquals("Zweiter", zweiter.getTitel());
+            Assertions.assertEquals("Owner 1", erster.getTerminOwner());
+            Assertions.assertEquals("Owner 2", zweiter.getTerminOwner());
+            Assertions.assertEquals(List.of("Anna"), erster.getTeilnehmer());
+            Assertions.assertEquals(List.of("Ben"), zweiter.getTeilnehmer());
         }
     }
 }
