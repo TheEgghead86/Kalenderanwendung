@@ -9,8 +9,6 @@ import org.springframework.stereotype.Repository;
 public interface TestRepository extends JpaRepository<TestEntity, Integer> {
     TestEntity findByName(String name);
 
-    // Beispiel Query: für Transaktionen gibt es die Annotation @Transactional
-    //TODO für Beide -> @Transactional @ModiFying anschauen!!
     @Query(value = "SELECT * " +
                     "FROM test " +
                     "WHERE favorite_color = :favoriteColor",

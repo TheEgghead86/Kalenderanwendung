@@ -39,6 +39,11 @@ public class TerminEntity {
     @Column(name = "ist_ganztaegig",columnDefinition = "BOOLEAN DEFAULT false")
     private Boolean istGanztaegig = false;
 
+    @Column(name = "ist_geloescht",columnDefinition = "BOOLEAN DEFAULT false")
+    private Boolean istGeloescht = false;
+
+    private Timestamp istGeloeschtAm;
+
     public Integer getId() {
         return id;
     }
@@ -106,4 +111,15 @@ public class TerminEntity {
         this.beschreibung = beschreibung;
     }
 
+    public Timestamp  getIstGeloeschtAm() {
+        return istGeloeschtAm;
+    }
+
+    public void setIstGeloeschtAm(Timestamp istGeloeschtAm) {
+        this.istGeloeschtAm = istGeloeschtAm;
+    }
+
+    public Boolean isIstGeloescht() {
+        return istGeloescht;
+    }
 }

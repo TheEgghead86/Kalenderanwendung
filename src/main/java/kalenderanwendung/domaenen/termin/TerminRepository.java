@@ -1,6 +1,26 @@
 package kalenderanwendung.domaenen.termin;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Repository
 public interface TerminRepository extends JpaRepository<TerminEntity, Integer> {
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE TerminEntity t SET t.istGeloescht = true, t.istGeloeschtAm = CURRENT_TIMESTAMP WHERE t.id = :id")
+    void historisiereTerminById(@Param("id") int id);
+
+    @Modifying
+    @Query("DELETE FROM TerminEntity t WHERE t.istGeloescht = true AND t.istGeloeschtAm < :cutoffDate")
+    void loescheAlteTermineendgueltigNachDreizigTage(@Param("cutoffDate") LocalDateTime cutoffDate);
+
+    @Query("SELECT t FROM TerminEntity t WHERE CAST(t.anfang AS LocalDate) = :tag AND t.istGeloescht = false")
+    List<TerminEntity> findByKalenderByTag(@Param("tag") LocalDate tag);
 }

@@ -1,4 +1,4 @@
-package kalenderanwendungtest;
+package kalenderanwendungtest.termin;
 
 import kalenderanwendung.appointment_management.Termin;
 import kalenderanwendung.appointment_management.TerminCreation;

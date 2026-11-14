@@ -5,9 +5,10 @@ import kalenderanwendung.controller.DataBaseControl;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-//Docker war bei dir nicht anständig installiert
-//habs für dich gefixed :)
+import org.springframework.scheduling.annotation.EnableScheduling;
+
 @SpringBootApplication
+@EnableScheduling
 public class KalenderAnwendung implements CommandLineRunner {
 
     private final CliController cliController;
