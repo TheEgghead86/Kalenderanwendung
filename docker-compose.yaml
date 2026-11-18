@@ -6,6 +6,11 @@ services:
       POSTGRES_DB: KAW_APP
       POSTGRES_USER: kalenderMaster
       POSTGRES_PASSWORD: Masterpassword
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kalenderMaster -d KAW_APP"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
     ports:
       - "5432:5432"
     volumes:
