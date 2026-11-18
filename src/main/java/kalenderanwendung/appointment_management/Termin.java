@@ -5,7 +5,10 @@ import java.util.List;
 
 public class Termin{
     private String titel;
+
+    @SuppressWarnings("PMD.UnusedPrivateField")
     private String dateUnformat;
+
     private LocalDate date;
     private String notiz;
     private String terminOwner;

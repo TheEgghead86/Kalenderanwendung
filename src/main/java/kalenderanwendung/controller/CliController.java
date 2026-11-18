@@ -2,6 +2,7 @@ package kalenderanwendung.controller;
 
 import kalenderanwendung.appointment_management.Termin;
 import kalenderanwendung.appointment_management.TerminCreation;
+import kalenderanwendung.domaenen.termin.TerminCleanUpService;
 import kalenderanwendung.ui.UserInterface;
 import kalenderanwendung.domaenen.user.UserService;
 import org.springframework.stereotype.Component;
@@ -19,20 +20,19 @@ public class CliController {
     private final UserService userService;
     private final TerminService terminService;
     private final KalenderRepository kalenderRepository;
+    private final TerminCleanUpService terminCleanUpService;
 
-    public CliController(UserInterface userInterface,
-                         DataBaseControl dataBaseControl,
-                         UserService userService,
-                         TerminService terminService,
-                         KalenderRepository kalenderRepository) {
+    public CliController(UserInterface userInterface, DataBaseControl dataBaseControl, UserService userService, TerminService terminService, KalenderRepository kalenderRepository, TerminCleanUpService terminCleanUpService) {
         this.userInterface = userInterface;
         this.dataBaseControl = dataBaseControl;
         this.userService = userService;
         this.terminService = terminService;
         this.kalenderRepository = kalenderRepository;
+        this.terminCleanUpService = terminCleanUpService;
     }
 
     public void start() {
+        terminCleanUpService.cleanupDeletedAppointments();
         try (Scanner scanner = new Scanner(System.in)) {
             System.out.println("Kalender Anwendung");
             System.out.println("1. Neuer Nutzer");
@@ -91,7 +91,7 @@ public class CliController {
                                             "Termin konnte nicht gespeichert werden: " + e.getMessage());
                                 }
                             }
-                            case "2" -> System.out.println("Schnittstelle zu UC2");
+                            case "2" -> userInterface.loescheTerminAusKonsolenEingabe(scanner);
                             case "3" -> System.out.println("Schnittstelle zu UC3");
                             default -> System.out.println("Unegueltige Eingabe");
                         }

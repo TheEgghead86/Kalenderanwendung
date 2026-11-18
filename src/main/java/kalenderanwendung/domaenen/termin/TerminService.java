@@ -1,11 +1,14 @@
 package kalenderanwendung.domaenen.termin;
 
 import kalenderanwendung.domaenen.kalender.KalenderRepository;
+import kalenderanwendung.exceptions.TerminNotFoundException;
 import org.springframework.stereotype.Service;
 import jakarta.transaction.Transactional;
 import kalenderanwendung.appointment_management.Termin;
 import kalenderanwendung.domaenen.kalender.KalenderEntity;
 import java.sql.Timestamp;
+import java.time.LocalDate;
+import java.util.List;
 
 @Service
 public class TerminService {
@@ -62,5 +65,18 @@ public class TerminService {
         entity.setIstGanztaegig(false);
 
         return terminRepository.save(entity);
+    }
+
+    public List<TerminEntity> getTermineFuerDatum(LocalDate tag) {
+        return terminRepository.findByKalenderByTag(tag);
+    }
+
+    @Transactional
+    public void historisiereTermin(int terminId) {
+        if (!terminRepository.existsById(terminId)) {
+            throw new TerminNotFoundException("Termin mit der ID " + terminId + " wurde nicht gefunden.");
+        }
+
+        terminRepository.historisiereTerminById(terminId);
     }
 }
