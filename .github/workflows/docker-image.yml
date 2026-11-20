@@ -1,4 +1,4 @@
-name: PostgreSQL Docker Compose Workflow
+name: Datenbank und PMD check
 
 on:
   push:
