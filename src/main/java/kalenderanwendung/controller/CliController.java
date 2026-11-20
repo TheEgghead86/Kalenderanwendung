@@ -71,8 +71,6 @@ public class CliController {
 
                 try {
                     userService.erstelleUserMitKalender(name, lastName, email);
-
-
                     log.info("Neuer Nutzer mit Kalender angelegt (E-Mail: '{}')", email);
                 } catch (RuntimeException e) {
                     log.warn("Anlegen eines neuen Nutzers fehlgeschlagen (E-Mail: '{}'): {}", email, e.getMessage());

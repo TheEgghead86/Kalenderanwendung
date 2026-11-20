@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Locale;
 
 @SuppressWarnings("PMD.GuardLogStatement")
-public final class DockerCliLauncher {
+public class DockerCliLauncher {
 
     private static final Logger log = LoggerFactory.getLogger(DockerCliLauncher.class);
 
