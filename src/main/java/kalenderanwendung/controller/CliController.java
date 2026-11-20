@@ -17,7 +17,8 @@ import java.util.Scanner;
 @Component
 public class CliController {
 
-    private static final Logger log = LoggerFactory.getLogger(CliController.class);
+    private static final Logger logger = LoggerFactory.getLogger(CliController.class);
+    private static final String UNGUELTIGE_EINGABE = "Ungültige Eingabe";
 
     private final UserInterface userInterface;
     private final DataBaseControl dataBaseControl;
@@ -37,15 +38,17 @@ public class CliController {
         this.kalenderRepository = kalenderRepository;
     }
 
+    @SuppressWarnings("PMD.SystemPrintln")
     private void pause(Scanner scanner) {
         System.out.println();
         System.out.print("Enter drücken, um fortzufahren...");
         scanner.nextLine();
     }
 
+    @SuppressWarnings("PMD.SystemPrintln")
     public void start() {
         try (Scanner scanner = new Scanner(System.in)) {
-            log.info("CLI-Dialog gestartet");
+            logger.info("CLI-Dialog gestartet.");
             UserInterface.clearScreen();
             System.out.println("=== Kalender Anwendung ===");
             System.out.println();
@@ -54,126 +57,154 @@ public class CliController {
             System.out.println();
             System.out.print("Auswahl: ");
 
-            String input = scanner.nextLine().strip();
-
-            if ("1".equals(input)) {
-                UserInterface.clearScreen();
-                System.out.println("=== Neuer Nutzer ===");
-                System.out.println();
-                System.out.print("Vorname: ");
-                String name = scanner.nextLine().strip();
-
-                System.out.print("Nachname: ");
-                String lastName = scanner.nextLine().strip();
-
-                System.out.print("Email: ");
-                String email = scanner.nextLine().strip();
-
-                try {
-                    userService.erstelleUserMitKalender(name, lastName, email);
-                    log.info("Neuer Nutzer mit Kalender angelegt (E-Mail: '{}')", email);
-                } catch (RuntimeException e) {
-                    log.warn("Anlegen eines neuen Nutzers fehlgeschlagen (E-Mail: '{}'): {}", email, e.getMessage());
-                    throw e;
-                }
+            String startInput = scanner.nextLine().strip();
+            if ("1".equals(startInput)) {
+                registriereNeuenNutzer(scanner);
             }
 
             UserEntity angemeldeterBenutzer = userInterface.benutzerAnmelden(scanner);
             String username = angemeldeterBenutzer.getVorname();
-            log.info("Benutzer angemeldet (ID={})", angemeldeterBenutzer.getId());
-            boolean running = true;
+            Integer benutzerId = angemeldeterBenutzer.getId();
+            logger.info("Benutzer angemeldet (ID={}).", benutzerId);
 
+            boolean running = true;
             while (running) {
                 UserInterface.hauptFenster(username);
                 System.out.print("Auswahl: ");
-                input = scanner.nextLine().strip();
-
-                switch (input) {
-                    case "1" -> {
-                        log.debug("Kalenderanzeige aufgerufen für Benutzer ID={}", angemeldeterBenutzer.getId());
-                        UserInterface.clearScreen();
-                        System.out.println("=== Kalender anzeigen ===");
-                        System.out.println();
-                        System.out.println("Kalender anzeigen");
-                        pause(scanner);
-                    }
-                    case "2" -> {
-                        UserInterface.kalenderBearbeiten();
-                        System.out.print("Auswahl: ");
-                        String subInput = scanner.nextLine().strip();
-                        switch (subInput) {
-                            case "1" -> {
-                                KalenderEntity kalender = kalenderRepository.findKalenderByUserId(
-                                        angemeldeterBenutzer.getId()
-                                );
-
-                                if (kalender == null) {
-                                    log.warn("Kein Kalender gefunden für Benutzer ID={}", angemeldeterBenutzer.getId());
-                                    UserInterface.clearScreen();
-                                    System.out.println("Für diesen Benutzer wurde kein Kalender gefunden.");
-                                    pause(scanner);
-                                    break;
-                                }
-
-                                UserInterface.clearScreen();
-                                System.out.println("=== Termin erstellen ===");
-                                System.out.println();
-                                try {
-                                    Termin termin = new TerminCreation().create(scanner, username);
-                                    terminService.speichereTermin(kalender.getId(), termin);
-                                    log.info("Termin gespeichert für Kalender ID={} (Benutzer ID={})",
-                                            kalender.getId(), angemeldeterBenutzer.getId());
-                                    System.out.println();
-                                    System.out.println("Termin wurde erfolgreich gespeichert.");
-                                } catch (IllegalArgumentException e) {
-                                    log.warn("Termin konnte nicht gespeichert werden (Kalender ID={}): {}",
-                                            kalender.getId(), e.getMessage());
-                                    System.out.println();
-                                    System.out.println("Termin konnte nicht gespeichert werden: " + e.getMessage());
-                                }
-                                pause(scanner);
-                            }
-                            case "2" -> {
-                                log.debug("Menüpunkt 'Termin löschen' (UC2) aufgerufen");
-                                UserInterface.clearScreen();
-                                System.out.println("Schnittstelle zu UC2");
-                                pause(scanner);
-                            }
-                            case "3" -> {
-                                log.debug("Menüpunkt 'Termin anpassen' (UC3) aufgerufen");
-                                UserInterface.clearScreen();
-                                System.out.println("Schnittstelle zu UC3");
-                                pause(scanner);
-                            }
-                            default -> {
-                                log.debug("Ungültige Untermenü-Eingabe '{}'", subInput);
-                                UserInterface.clearScreen();
-                                System.out.println("Ungültige Eingabe");
-                                pause(scanner);
-                            }
-                        }
-                    }
-                    case "3" -> {
-                        log.info("Logout für Benutzer ID={}", angemeldeterBenutzer.getId());
-                        angemeldeterBenutzer = userInterface.benutzerAnmelden(scanner);
-                        username = angemeldeterBenutzer.getVorname();
-                        log.info("Neuer Benutzer angemeldet (ID={})", angemeldeterBenutzer.getId());
-                    }
-                    case "4" -> {
-                        log.info("Beenden über Menü gewählt (Benutzer ID={})", angemeldeterBenutzer.getId());
-                        UserInterface.clearScreen();
-                        System.out.println("Anwendung wird beendet...");
-                        dataBaseControl.stopDatabaseDirectly();
-                        running = false;
-                    }
-                    default -> {
-                        log.debug("Ungültige Hauptmenü-Eingabe '{}'", input);
-                        UserInterface.clearScreen();
-                        System.out.println("Ungültige Eingabe");
-                        pause(scanner);
-                    }
+                String input = scanner.nextLine().strip();
+                running = verarbeiteHauptmenue(scanner, input, angemeldeterBenutzer);
+                if ("3".equals(input)) {
+                    angemeldeterBenutzer = userInterface.benutzerAnmelden(scanner);
+                    username = angemeldeterBenutzer.getVorname();
+                    Integer neuerBenutzerId = angemeldeterBenutzer.getId();
+                    logger.info("Neuer Benutzer angemeldet (ID={}).", neuerBenutzerId);
                 }
             }
         }
+    }
+
+    @SuppressWarnings("PMD.SystemPrintln")
+    private void registriereNeuenNutzer(Scanner scanner) {
+        UserInterface.clearScreen();
+        System.out.println("=== Neuer Nutzer ===");
+        System.out.println();
+        System.out.print("Vorname: ");
+        String name = scanner.nextLine().strip();
+
+        System.out.print("Nachname: ");
+        String lastName = scanner.nextLine().strip();
+
+        System.out.print("Email: ");
+        String email = scanner.nextLine().strip();
+
+        try {
+            userService.erstelleUserMitKalender(name, lastName, email);
+            logger.info("Neuer Nutzer mit Kalender angelegt (E-Mail={}).", email);
+        } catch (IllegalArgumentException e) {
+            String fehlerGrund = e.getMessage();
+            logger.warn("Anlegen eines neuen Nutzers fehlgeschlagen (E-Mail={}): {}", email, fehlerGrund);
+            throw e;
+        }
+    }
+
+    @SuppressWarnings("PMD.SystemPrintln")
+    private boolean verarbeiteHauptmenue(Scanner scanner,
+                                         String input,
+                                         UserEntity benutzer) {
+        String username = benutzer.getVorname();
+        Integer benutzerId = benutzer.getId();
+        return switch (input) {
+            case "1" -> {
+                logger.debug("Kalenderanzeige aufgerufen (Benutzer ID={}).", benutzerId);
+                UserInterface.clearScreen();
+                System.out.println("=== Kalender anzeigen ===");
+                System.out.println();
+                System.out.println("Kalender anzeigen");
+                pause(scanner);
+                yield true;
+            }
+            case "2" -> {
+                bearbeiteKalender(scanner, benutzer, username);
+                yield true;
+            }
+            case "3" -> {
+                logger.info("Logout für Benutzer ID={}.", benutzerId);
+                yield true;
+            }
+            case "4" -> {
+                logger.info("Beenden über Menü gewählt (Benutzer ID={}).", benutzerId);
+                UserInterface.clearScreen();
+                System.out.println("Anwendung wird beendet...");
+                dataBaseControl.stopDatabaseDirectly();
+                yield false;
+            }
+            default -> {
+                logger.debug("Ungültige Hauptmenü-Eingabe '{}'.", input);
+                UserInterface.clearScreen();
+                System.out.println(UNGUELTIGE_EINGABE);
+                pause(scanner);
+                yield true;
+            }
+        };
+    }
+
+    @SuppressWarnings("PMD.SystemPrintln")
+    private void bearbeiteKalender(Scanner scanner, UserEntity benutzer, String username) {
+        UserInterface.kalenderBearbeiten();
+        System.out.print("Auswahl: ");
+        String subInput = scanner.nextLine().strip();
+
+        switch (subInput) {
+            case "1" -> erstelleTermin(scanner, benutzer, username);
+            case "2" -> {
+                logger.debug("Menüpunkt 'Termin löschen' (UC2) aufgerufen.");
+                userInterface.loescheTerminAusKonsolenEingabe(scanner);
+                pause(scanner);
+            }
+            case "3" -> {
+                logger.debug("Menüpunkt 'Termin anpassen' (UC3) aufgerufen.");
+                UserInterface.clearScreen();
+                System.out.println("Schnittstelle zu UC3");
+                pause(scanner);
+            }
+            default -> {
+                logger.debug("Ungültige Untermenü-Eingabe '{}'.", subInput);
+                UserInterface.clearScreen();
+                System.out.println(UNGUELTIGE_EINGABE);
+                pause(scanner);
+            }
+        }
+    }
+
+    @SuppressWarnings("PMD.SystemPrintln")
+    private void erstelleTermin(Scanner scanner, UserEntity benutzer, String username) {
+        Integer benutzerId = benutzer.getId();
+        KalenderEntity kalender = kalenderRepository.findKalenderByUserId(benutzerId);
+        if (kalender == null) {
+            logger.warn("Kein Kalender gefunden für Benutzer ID={}.", benutzerId);
+            UserInterface.clearScreen();
+            System.out.println("Für diesen Benutzer wurde kein Kalender gefunden.");
+            pause(scanner);
+            return;
+        }
+
+        Integer kalenderId = kalender.getId();
+        UserInterface.clearScreen();
+        System.out.println("=== Termin erstellen ===");
+        System.out.println();
+        try {
+            Termin termin = new TerminCreation().create(scanner, username);
+            terminService.speichereTermin(kalenderId, termin);
+            logger.info("Termin gespeichert für Kalender ID={} (Benutzer ID={}).", kalenderId, benutzerId);
+            System.out.println();
+            System.out.println("Termin wurde erfolgreich gespeichert.");
+        } catch (IllegalArgumentException e) {
+            String fehlerGrund = e.getMessage();
+            logger.warn("Termin konnte nicht gespeichert werden (Kalender ID={}): {}",
+                    kalenderId, fehlerGrund);
+            System.out.println();
+            System.out.println("Termin konnte nicht gespeichert werden: " + fehlerGrund);
+        }
+        pause(scanner);
     }
 }
