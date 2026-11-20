@@ -63,7 +63,8 @@ public class UserInterface {
 
             UserEntity benutzer = userRepository.findByEmail(email);
             if (benutzer != null) {
-                logger.info("Erfolgreicher Login für Benutzer ID={}", benutzer.getId());
+                Integer id = benutzer.getId();
+                logger.info("Erfolgreicher Login für Benutzer ID={}", id);
                 return benutzer;
             }
             logger.warn("Fehlgeschlagener Login-Versuch für E-Mail '{}'", email);
