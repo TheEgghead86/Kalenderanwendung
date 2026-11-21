@@ -22,9 +22,9 @@ public class UserService {
 
     @Transactional
     public UserEntity erstelleUserMitKalender(String name, String lastName, String email) {
-        if (name.isBlank()
-                || lastName.isBlank()
-                || email.isBlank()) {
+if (name == null || name.isBlank()
+                || lastName == null || lastName.isBlank()
+                || email == null || email.isBlank()) {
             logger.warn("Registrierung abgelehnt: Pflichtfelder unvollständig (E-Mail={}).", email);
             throw new IllegalArgumentException("Vorname, Nachname und E-Mail dürfen nicht leer sein.");
         }
