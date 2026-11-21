@@ -46,6 +46,6 @@ public class KalenderAnwendung implements CommandLineRunner {
 
         int exitCode = SpringApplication.exit(context, () -> 0);
         log.info("Anwendung wird mit Exit-Code {} beendet.", exitCode);
-        System.exit(exitCode);
+return;
     }
 }
