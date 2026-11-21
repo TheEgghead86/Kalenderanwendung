@@ -12,7 +12,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.Scanner;
 import java.util.regex.Pattern;
@@ -56,70 +55,48 @@ public class CliController {
     }
 
     public void start() {
-
         try (Scanner scanner = new Scanner(System.in)) {
-
             logger.info("CLI-Dialog gestartet.");
 
             UserInterface.clearScreen();
-
             System.out.println("=== Kalender Anwendung ===");
             System.out.println();
             System.out.println("  1. Neuer Nutzer");
             System.out.println("  2. Login");
             System.out.println();
 
-            System.out.print("Auswahl: ");
+            while (true) {
+                System.out.print("Auswahl: ");
+                String startInput = scanner.nextLine().strip();
 
-            String startInput = scanner.nextLine().strip();
+                if ("1".equals(startInput)) {
+                    registriereNeuenNutzer(scanner);
+                    break;
+                }
+                if ("2".equals(startInput)) {
+                    break;
+                }
 
-            Map<String, Runnable> startAktionen = Map.of(
-                    "1", () -> registriereNeuenNutzer(scanner),
-                    "2", () -> { }
-            );
-            startAktionen.getOrDefault(startInput, () -> { }).run();
+                System.out.println("Ungültige Eingabe. Bitte 1 oder 2 eingeben.");
+            }
 
-            UserEntity angemeldeterBenutzer =
-                    userInterface.benutzerAnmelden(scanner);
-
+            UserEntity angemeldeterBenutzer = userInterface.benutzerAnmelden(scanner);
             String username = angemeldeterBenutzer.getVorname();
-
-            logger.info(
-                    "Benutzer angemeldet (ID={}).",
-                    angemeldeterBenutzer.getId()
-            );
+            logger.info("Benutzer angemeldet (ID={}).", angemeldeterBenutzer.getId());
 
             boolean running = true;
-
             while (running) {
-
                 UserInterface.hauptFenster(username);
-
                 System.out.print("Auswahl: ");
-
                 String input = scanner.nextLine().strip();
 
-                running = verarbeiteHauptmenue(
-                        scanner,
-                        input,
-                        angemeldeterBenutzer
-                );
+                running = verarbeiteHauptmenue(scanner, input, angemeldeterBenutzer);
 
-                UserEntity aktuellerBenutzer = switch (input) {
-                    case "3" -> userInterface.benutzerAnmelden(scanner);
-                    default -> angemeldeterBenutzer;
-                };
-
-                angemeldeterBenutzer = aktuellerBenutzer;
-                username = angemeldeterBenutzer.getVorname();
-
-                Map<String, Runnable> nachAktion = Map.of(
-                        "3", () -> logger.info(
-                                "Neuer Benutzer angemeldet (ID={}).",
-                                aktuellerBenutzer.getId()
-                        )
-                );
-                nachAktion.getOrDefault(input, () -> { }).run();
+                if ("3".equals(input)) {
+                    angemeldeterBenutzer = userInterface.benutzerAnmelden(scanner);
+                    username = angemeldeterBenutzer.getVorname();
+                    logger.info("Neuer Benutzer angemeldet (ID={}).", angemeldeterBenutzer.getId());
+                }
             }
         }
     }

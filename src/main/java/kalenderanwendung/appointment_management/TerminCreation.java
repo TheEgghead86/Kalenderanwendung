@@ -19,7 +19,6 @@ public class TerminCreation {
             throw new IllegalArgumentException("Ein Termin benötigt einen Besitzer.");
         }
 
-        //starte den Termin-Erstellung-Vorgang
         System.out.println("=== Termin erstellen ===");
         //Titel dard nicht blank/null sein
         String titel = mandatoryText(scanner, "Titel: ");

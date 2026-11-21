@@ -89,7 +89,6 @@ public final class DockerCliLauncher {
             String bashCmd = "clear && tail -n 50 -f '" + logFile + "'";
             cmd = List.of("x-terminal-emulator", "-e", "bash", "-lc", bashCmd);
         }
-
         new ProcessBuilder(cmd).start();
     }
 }
