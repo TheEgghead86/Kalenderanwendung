@@ -1,4 +1,3 @@
-
 package kalenderanwendung.controller;
 
 import kalenderanwendung.appointment_management.Termin;
@@ -13,16 +12,22 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import java.util.Map;
+import java.util.Optional;
 import java.util.Scanner;
+import java.util.regex.Pattern;
 
 @Component
-@SuppressWarnings("PMD.GuardLogStatementJavaUtil")
+@SuppressWarnings({"PMD.SystemPrintln", "PMD.GuardLogStatement"})
 public class CliController {
 
     private static final Logger logger =
             LoggerFactory.getLogger(CliController.class);
 
     private static final String UNGUELTIGE_EINGABE = "Ungültige Eingabe";
+
+    private static final Pattern EMAIL_PATTERN =
+            Pattern.compile("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
 
     private final UserInterface userInterface;
     private final DataBaseControl dataBaseControl;
@@ -44,14 +49,12 @@ public class CliController {
         this.kalenderRepository = kalenderRepository;
     }
 
-    @SuppressWarnings("PMD.SystemPrintln")
     private void pause(Scanner scanner) {
         System.out.println();
         System.out.print("Enter drücken, um fortzufahren...");
         scanner.nextLine();
     }
 
-    @SuppressWarnings("PMD.SystemPrintln")
     public void start() {
 
         try (Scanner scanner = new Scanner(System.in)) {
@@ -70,9 +73,11 @@ public class CliController {
 
             String startInput = scanner.nextLine().strip();
 
-            if ("1".equals(startInput)) {
-                registriereNeuenNutzer(scanner);
-            }
+            Map<String, Runnable> startAktionen = Map.of(
+                    "1", () -> registriereNeuenNutzer(scanner),
+                    "2", () -> { }
+            );
+            startAktionen.getOrDefault(startInput, () -> { }).run();
 
             UserEntity angemeldeterBenutzer =
                     userInterface.benutzerAnmelden(scanner);
@@ -100,25 +105,25 @@ public class CliController {
                         angemeldeterBenutzer
                 );
 
-                if ("3".equals(input)) {
+                UserEntity aktuellerBenutzer = switch (input) {
+                    case "3" -> userInterface.benutzerAnmelden(scanner);
+                    default -> angemeldeterBenutzer;
+                };
 
-                    angemeldeterBenutzer =
-                            userInterface.benutzerAnmelden(scanner);
+                angemeldeterBenutzer = aktuellerBenutzer;
+                username = angemeldeterBenutzer.getVorname();
 
-                    username = angemeldeterBenutzer.getVorname();
-
-                    logger.info(
-                            "Neuer Benutzer angemeldet (ID={}).",
-                            angemeldeterBenutzer.getId()
-                    );
-                }
+                Map<String, Runnable> nachAktion = Map.of(
+                        "3", () -> logger.info(
+                                "Neuer Benutzer angemeldet (ID={}).",
+                                aktuellerBenutzer.getId()
+                        )
+                );
+                nachAktion.getOrDefault(input, () -> { }).run();
             }
         }
     }
 
-
-
-    @SuppressWarnings("PMD.SystemPrintln")
     private void registriereNeuenNutzer(Scanner scanner) {
 
         UserInterface.clearScreen();
@@ -126,7 +131,9 @@ public class CliController {
         System.out.println("=== Neuer Nutzer ===");
         System.out.println();
 
-        while (true) {
+        boolean registriert = false;
+
+        while (!registriert) {
 
             String name = lesePflichtfeld(scanner, "Vorname: ");
             String lastName = lesePflichtfeld(scanner, "Nachname: ");
@@ -147,7 +154,7 @@ public class CliController {
 
                 System.out.println();
                 System.out.println("Nutzer erfolgreich angelegt!");
-                return;
+                registriert = true;
 
             } catch (IllegalArgumentException e) {
 
@@ -171,42 +178,38 @@ public class CliController {
 
     private String lesePflichtfeld(Scanner scanner, String beschreibung) {
 
-        while (true) {
+        System.out.print(beschreibung);
+        String eingabe = scanner.nextLine().trim();
 
-            System.out.print(beschreibung);
-            String eingabe = scanner.nextLine().trim();
-
-            if (eingabe.isEmpty()) {
-                System.out.println("Dieses Feld darf nicht leer sein. Bitte erneut eingeben.");
-                continue;
-            }
-
-            return eingabe;
-        }
+        return Optional.of(eingabe)
+                .filter(s -> !s.isEmpty())
+                .orElseGet(() -> {
+                    System.out.println("Dieses Feld darf nicht leer sein. Bitte erneut eingeben.");
+                    return lesePflichtfeld(scanner, beschreibung);
+                });
     }
 
     private String leseEmail(Scanner scanner) {
 
-        while (true) {
+        System.out.print("Email: ");
+        String email = scanner.nextLine().trim();
 
-            System.out.print("Email: ");
-            String email = scanner.nextLine().trim();
-
-            if (email.isEmpty()) {
-                System.out.println("Die E-Mail-Adresse darf nicht leer sein.");
-                continue;
-            }
-
-            if (!email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
-                System.out.println("Bitte gib eine gültige E-Mail-Adresse ein.");
-                continue;
-            }
-
-            return email;
-        }
+        return Optional.of(email)
+                .filter(e -> !e.isEmpty())
+                .map(e -> Optional.of(e)
+                        .filter(valid -> EMAIL_PATTERN.matcher(valid).matches())
+                        .orElseGet(() -> {
+                            System.out.println("Bitte gib eine gültige E-Mail-Adresse ein.");
+                            return null;
+                        }))
+                .orElseGet(() -> {
+                    Optional.of(email)
+                            .filter(String::isEmpty)
+                            .ifPresent(empty -> System.out.println("Die E-Mail-Adresse darf nicht leer sein."));
+                    return leseEmail(scanner);
+                });
     }
 
-    @SuppressWarnings("PMD.SystemPrintln")
     private boolean verarbeiteHauptmenue(
             Scanner scanner,
             String input,
@@ -286,7 +289,6 @@ public class CliController {
         };
     }
 
-    @SuppressWarnings("PMD.SystemPrintln")
     private void bearbeiteKalender(
             Scanner scanner,
             UserEntity benutzer,
@@ -339,7 +341,6 @@ public class CliController {
         }
     }
 
-    @SuppressWarnings("PMD.SystemPrintln")
     private void erstelleTermin(
             Scanner scanner,
             UserEntity benutzer,
@@ -350,25 +351,30 @@ public class CliController {
         KalenderEntity kalender =
                 kalenderRepository.findKalenderByUserId(benutzerId);
 
-        if (kalender == null) {
+        Optional.ofNullable(kalender).ifPresentOrElse(
+                gefunden -> speichereNeuenTermin(scanner, gefunden.getId(), benutzerId, username),
+                () -> {
+                    logger.warn(
+                            "Kein Kalender gefunden für Benutzer ID={}.",
+                            benutzerId
+                    );
 
-            logger.warn(
-                    "Kein Kalender gefunden für Benutzer ID={}.",
-                    benutzerId
-            );
+                    UserInterface.clearScreen();
 
-            UserInterface.clearScreen();
+                    System.out.println(
+                            "Für diesen Benutzer wurde kein Kalender gefunden."
+                    );
 
-            System.out.println(
-                    "Für diesen Benutzer wurde kein Kalender gefunden."
-            );
+                    pause(scanner);
+                }
+        );
+    }
 
-            pause(scanner);
-
-            return;
-        }
-
-        Integer kalenderId = kalender.getId();
+    private void speichereNeuenTermin(
+            Scanner scanner,
+            Integer kalenderId,
+            Integer benutzerId,
+            String username) {
 
         UserInterface.clearScreen();
 
