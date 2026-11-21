@@ -1,9 +1,9 @@
-name: PostgreSQL Docker Compose Workflow
+name: Datenbank und PMD check
 
 on:
   push:
     branches:
-     - '**'
+      - '**'
   pull_request:
     branches: [ main ]
 
@@ -32,9 +32,10 @@ jobs:
       - name: Docker Compose aufräumen
         if: always()
         run: docker compose down
-        
+
   pmd-scan:
     runs-on: ubuntu-latest
+
     steps:
       - name: Code auschecken
         uses: actions/checkout@v4
@@ -47,13 +48,13 @@ jobs:
           sourcePath: 'src'
           analyzeModifiedFilesOnly: 'false'
 
-      - name:  Abbruch bei PMD Verletzungen
+      - name: Abbruch bei PMD Verletzungen
         if: always()
         run: |
           if [ -f pmd-report.sarif ]; then
             violations=$(jq '[.runs[].results[]?] | length' pmd-report.sarif)
             echo "PMD violations: $violations"
-      
+
             if [ "$violations" -gt 0 ]; then
               echo "::error::PMD found $violations violations!"
               exit 1
