@@ -1,3 +1,4 @@
+
 services:
   postgres-db:
     image: postgres:15-alpine
@@ -21,6 +22,7 @@ services:
     container_name: KAW_CLI
     environment:
       DOCKER_MANAGED: "true"
+      CLI_MAIN_CLASS: kalenderanwendung.KalenderAnwendung
       DB_HOST: postgres-db
       DB_PORT: "5432"
       DB_NAME: KAW_APP
