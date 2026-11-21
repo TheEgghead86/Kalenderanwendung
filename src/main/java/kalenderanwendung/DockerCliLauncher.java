@@ -70,7 +70,7 @@ public final class DockerCliLauncher {
                 .start();
         int exitCode = process.waitFor();
         log.debug("Prozess beendet mit Exit-Code {}: {}", exitCode, String.join(" ", command));
-        if (exitCode != 0 && !command.contains("cli")) {
+if (exitCode != 0) {
             throw new IllegalStateException("Befehl fehlgeschlagen (Exit-Code " + exitCode + "): " + String.join(" ", command));
         }
     }
