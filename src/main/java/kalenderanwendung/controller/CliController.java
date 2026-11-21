@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 import java.util.Scanner;
 
 @Component
+@SuppressWarnings("PMD.GuardLogStatementJavaUtil")
 public class CliController {
 
     private static final Logger logger =
