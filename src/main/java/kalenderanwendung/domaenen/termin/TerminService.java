@@ -82,7 +82,7 @@ public class TerminService {
 
     public List<TerminEntity> getTermineFuerBenutzer(Integer benutzerId) {
         if (benutzerId == null) {
-            throw new IllegalArgumentException("Benutzer-ID und Datum dürfen nicht null sein.");
+throw new IllegalArgumentException("Benutzer-ID darf nicht null sein.");
         }
         KalenderEntity kalender = findeAktivenKalenderFuerBenutzer(benutzerId);
         return terminRepository.findByKalenderEntityId(kalender.getId());
