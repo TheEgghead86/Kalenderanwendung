@@ -90,8 +90,15 @@ public class UserInterface {
     }
 
     @SuppressWarnings("PMD.SystemPrintln")
-    public void loescheTerminAusKonsolenEingabe(Scanner scanner) {
-        logger.debug("Dialog 'Termin löschen' gestartet.");
+    public void loescheTerminAusKonsolenEingabe(Scanner scanner, UserEntity aktuellerBenutzer) {
+        if (aktuellerBenutzer == null || aktuellerBenutzer.getId() == null) {
+            logger.warn("Termin-Löschen abgebrochen: Kein gültiger Benutzer angemeldet.");
+            System.out.println("Fehler: Kein gültiger Benutzer angemeldet.");
+            return;
+        }
+
+        Integer benutzerId = aktuellerBenutzer.getId();
+        logger.debug("Dialog 'Termin löschen' gestartet für Benutzer ID={}.", benutzerId);
         System.out.println("--- Termin löschen ---");
         System.out.println("An welchem Tag liegt der Termin? (Format: dd.MM.yyyy, z.B. 01.06.2026):");
         String datumInput = scanner.nextLine();
@@ -99,16 +106,16 @@ public class UserInterface {
 
         try {
             LocalDate tag = LocalDate.parse(trimmedDatum, DATUM_FORMATTER);
-            logger.debug("Suche Termine für Datum {}.", tag);
+            logger.debug("Suche Termine für Benutzer ID={} am Datum {}.", benutzerId, tag);
             System.out.println("Hole Termine für den " + tag + "...");
 
-            List<TerminEntity> termineAmTag = terminService.getTermineFuerDatum(tag);
+            List<TerminEntity> termineAmTag = terminService.getTermineFuerBenutzerUndDatum(benutzerId, tag);
             int anzahlTermine = termineAmTag.size();
-            logger.debug("{} Termin(e) für Datum {} gefunden.", anzahlTermine, tag);
+            logger.debug("{} Termin(e) für Benutzer ID={} am Datum {} gefunden.", anzahlTermine, benutzerId, tag);
 
             if (termineAmTag.isEmpty()) {
-                logger.info("Keine Termine für Datum {} gefunden.", tag);
-                System.out.println("An diesem Tag wurden keine Termine gefunden.");
+                logger.info("Keine Termine für Benutzer ID={} am Datum {} gefunden.", benutzerId, tag);
+                System.out.println("An diesem Tag wurden in deinem Kalender keine Termine gefunden.");
                 return;
             }
 
@@ -124,8 +131,8 @@ public class UserInterface {
             int auswahlIndex = Integer.parseInt(trimmedAuswahl) - 1;
 
             if (auswahlIndex < 0 || auswahlIndex >= anzahlTermine) {
-                logger.warn("Ungültige Termin-Auswahl '{}' für Datum {} (Anzahl={}).",
-                        trimmedAuswahl, tag, anzahlTermine);
+                logger.warn("Ungültige Termin-Auswahl '{}' für Benutzer ID={} und Datum {} (Anzahl={}).",
+                        trimmedAuswahl, benutzerId, tag, anzahlTermine);
                 System.out.println("Fehler: Ungültige Auswahl. Bitte wähle eine Nummer aus der Liste.");
                 return;
             }
@@ -133,16 +140,16 @@ public class UserInterface {
             TerminEntity gewaehlterTermin = termineAmTag.get(auswahlIndex);
             Integer terminId = gewaehlterTermin.getId();
             String titel = gewaehlterTermin.getTitel();
-            logger.info("Historisiere Termin ID={} test", terminId);
 
-            terminService.historisiereTermin(terminId);
+            terminService.historisiereTerminFuerBenutzer(terminId, benutzerId);
 
-            logger.info("Termin ID={} ('{}') erfolgreich gelöscht.", terminId, titel);
+            logger.info("Termin ID={} ('{}') für Benutzer ID={} erfolgreich gelöscht.", terminId, titel, benutzerId);
             System.out.println("Erfolg: Der Termin \"" + titel + "\" wurde geloescht.");
 
         } catch (TerminNotFoundException e) {
             String fehlerGrund = e.getMessage();
-            logger.warn("Termin beim Löschen nicht gefunden (Eingabe='{}'): {}", trimmedDatum, fehlerGrund);
+            logger.warn("Termin beim Löschen nicht gefunden oder nicht berechtigt (Benutzer ID={}, Eingabe='{}'): {}",
+                    benutzerId, trimmedDatum, fehlerGrund);
             System.out.println("Fachlicher Fehler " + fehlerGrund);
         } catch (DateTimeParseException e) {
             logger.warn("Ungültiges Datumsformat beim Termin-Löschen: '{}'.", trimmedDatum, e);
@@ -152,7 +159,8 @@ public class UserInterface {
             System.out.println("Fehler: Bitte gib eine gültige Zahl ein.");
         } catch (IllegalArgumentException e) {
             String fehlerGrund = e.getMessage();
-            logger.error("Fehler beim Löschen eines Termins (Eingabe='{}'): {}", trimmedDatum, fehlerGrund, e);
+            logger.error("Fehler beim Löschen eines Termins (Benutzer ID={}, Eingabe='{}'): {}",
+                    benutzerId, trimmedDatum, fehlerGrund, e);
             System.out.println("Fehler beim Löschen: " + fehlerGrund);
         }
     }

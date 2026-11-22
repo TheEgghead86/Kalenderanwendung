@@ -14,7 +14,7 @@ public class DataBaseControl {
         try {
             logger.info("Starting database automatically...");
 
-            ProcessBuilder processBuilder = new ProcessBuilder("docker", "compose", "up", "-d");
+            ProcessBuilder processBuilder = new ProcessBuilder("docker", "compose", "up", "-d", "--wait", "postgres-db");
             processBuilder.redirectErrorStream(true);
             Process process = processBuilder.start();
 

@@ -23,4 +23,16 @@ public interface TerminRepository extends JpaRepository<TerminEntity, Integer> {
 
     @Query("SELECT t FROM TerminEntity t WHERE CAST(t.anfang AS LocalDate) = :tag AND t.istGeloescht = false")
     List<TerminEntity> findByKalenderByTag(@Param("tag") LocalDate tag);
+
+    @Query("""
+        SELECT t FROM TerminEntity t
+        WHERE t.kalenderEntity.id = :kalenderId
+          AND CAST(t.anfang AS LocalDate) = :tag
+          AND t.istGeloescht = false
+        """)
+    List<TerminEntity> findByKalenderUndTag(
+            @Param("kalenderId") Integer kalenderId,
+            @Param("tag") LocalDate tag
+    );
+
 }

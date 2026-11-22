@@ -154,18 +154,15 @@ public class CliController {
     }
 
     private String lesePflichtfeld(Scanner scanner, String beschreibung) {
-
-        System.out.print(beschreibung);
-        String eingabe = scanner.nextLine().trim();
-
-        return Optional.of(eingabe)
-                .filter(s -> !s.isEmpty())
-                .orElseGet(() -> {
-                    System.out.println("Dieses Feld darf nicht leer sein. Bitte erneut eingeben.");
-                    return lesePflichtfeld(scanner, beschreibung);
-                });
+        while (true) {
+            System.out.print(beschreibung);
+            String eingabe = scanner.nextLine().trim();
+            if (!eingabe.isEmpty()) {
+                return eingabe;
+            }
+            System.out.println("Dieses Feld darf nicht leer sein. Bitte erneut eingeben.");
+        }
     }
-
     private String leseEmail(Scanner scanner) {
 
         System.out.print("Email: ");
@@ -283,10 +280,9 @@ public class CliController {
                     erstelleTermin(scanner, benutzer, username);
 
             case "2" -> {
+                logger.debug("Menüpunkt 'Termin löschen' (UC2) aufgerufen (Benutzer ID={}).", benutzer.getId());
 
-                logger.debug("Menüpunkt 'Termin löschen' (UC2) aufgerufen.");
-
-                userInterface.loescheTerminAusKonsolenEingabe(scanner);
+                userInterface.loescheTerminAusKonsolenEingabe(scanner, benutzer);
 
                 pause(scanner);
             }

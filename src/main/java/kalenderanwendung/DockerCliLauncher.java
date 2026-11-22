@@ -21,8 +21,7 @@ public final class DockerCliLauncher {
 
     public static void main(String[] args) throws Exception {
         Path projectDir = Paths.get("").toAbsolutePath();
-        Path logFile = projectDir.resolve("logs/kalender-app.log");
-        Files.createDirectories(logFile.getParent());
+        Path logFile = projectDir.resolve("logs").resolve("kalender-app.log");
         log.info("DockerCliLauncher gestartet in '{}'", projectDir);
 
         boolean openLogWindow = false;
@@ -40,6 +39,10 @@ public final class DockerCliLauncher {
             runProcess(projectDir, List.of("docker", "compose", "up", "-d", "--wait", "postgres-db"));
 
             if (openLogWindow) {
+                Files.createDirectories(logFile.getParent());
+                if (Files.notExists(logFile)) {
+                    Files.createFile(logFile);
+                }
                 log.info("Öffne externes Log-Fenster für '{}'", logFile);
                 openLogWindow(projectDir, logFile);
             }
@@ -68,10 +71,18 @@ public final class DockerCliLauncher {
                 .directory(workDir.toFile())
                 .inheritIO()
                 .start();
-        int exitCode = process.waitFor();
-        log.debug("Prozess beendet mit Exit-Code {}: {}", exitCode, String.join(" ", command));
-if (exitCode != 0) {
-            throw new IllegalStateException("Befehl fehlgeschlagen (Exit-Code " + exitCode + "): " + String.join(" ", command));
+        try {
+            int exitCode = process.waitFor();
+            log.debug("Prozess beendet mit Exit-Code {}: {}", exitCode, String.join(" ", command));
+            if (exitCode != 0) {
+                throw new IllegalStateException(
+                        "Befehl fehlgeschlagen (Exit-Code " + exitCode + "): " + String.join(" ", command)
+                );
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            process.destroyForcibly();
+            throw e;
         }
     }
 
@@ -81,7 +92,10 @@ if (exitCode != 0) {
 
         if (os.contains("mac")) {
             String script = "cd \"" + projectDir + "\" && clear && tail -n 50 -f \"" + logFile + "\"";
-            cmd = List.of("osascript", "-e", "tell application \"Terminal\" to do script \"" + script.replace("\"", "\\\"") + "\"");
+            cmd = List.of(
+                    "osascript", "-e",
+                    "tell application \"Terminal\" to do script \"" + script.replace("\"", "\\\"") + "\""
+            );
         } else if (os.contains("win")) {
             String psCmd = "Clear-Host; Get-Content '" + logFile + "' -Wait -Tail 50";
             cmd = List.of("cmd", "/c", "start", "Kalender-Logs", "powershell", "-NoExit", "-Command", psCmd);
