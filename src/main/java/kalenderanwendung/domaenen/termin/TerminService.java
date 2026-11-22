@@ -79,4 +79,41 @@ public class TerminService {
 
         terminRepository.historisiereTerminById(terminId);
     }
+
+    public List<TerminEntity> getTermineFuerBenutzerUndDatum(Integer benutzerId, LocalDate tag) {
+        if (benutzerId == null || tag == null) {
+            throw new IllegalArgumentException("Benutzer-ID und Datum dürfen nicht null sein.");
+        }
+
+        KalenderEntity kalender = findeAktivenKalenderFuerBenutzer(benutzerId);
+        return terminRepository.findByKalenderUndTag(kalender.getId(), tag);
+    }
+
+    @Transactional
+    public void historisiereTerminFuerBenutzer(int terminId, Integer benutzerId) {
+        if (benutzerId == null) {
+            throw new IllegalArgumentException("Benutzer-ID darf nicht null sein.");
+        }
+
+        KalenderEntity kalender = findeAktivenKalenderFuerBenutzer(benutzerId);
+
+        TerminEntity termin = terminRepository.findById(terminId)
+                .orElseThrow(() -> new TerminNotFoundException(
+                        "Termin mit der ID " + terminId + " wurde nicht gefunden."));
+
+        KalenderEntity terminKalender = termin.getKalenderEntity();
+        if (terminKalender == null || !kalender.getId().equals(terminKalender.getId())) {
+            throw new TerminNotFoundException(
+                    "Termin mit der ID " + terminId + " gehört nicht zum Kalender des angemeldeten Benutzers.");
+        }
+
+        terminRepository.historisiereTerminById(terminId);
+    }
+
+    private KalenderEntity findeAktivenKalenderFuerBenutzer(Integer benutzerId) {
+        return kalenderRepository.findByUserEntityId(benutzerId) // ggf. an euren Feldnamen anpassen
+                .filter(k -> !Boolean.TRUE.equals(k.getIstgeloescht()))
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Kein aktiver Kalender für Benutzer-ID " + benutzerId + " gefunden."));
+    }
 }

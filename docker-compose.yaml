@@ -10,6 +10,32 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kalenderMaster -d KAW_APP"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  cli:
+    build: .
+    container_name: KAW_CLI
+    profiles:
+      - cli
+    environment:
+      DOCKER_MANAGED: "true"
+      CLI_MAIN_CLASS: kalenderanwendung.KalenderAnwendung
+      DB_HOST: postgres-db
+      DB_PORT: "5432"
+      DB_NAME: KAW_APP
+      DB_USER: kalenderMaster
+      DB_PASSWORD: Masterpassword
+    volumes:
+      - ./logs:/app/logs
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+    stdin_open: true
+    tty: true
 
 volumes:
   postgres_data:
