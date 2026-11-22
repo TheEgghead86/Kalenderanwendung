@@ -1,5 +1,6 @@
 package kalenderanwendung.ui;
 
+import kalenderanwendung.domaenen.termin.CsvExportService;
 import kalenderanwendung.domaenen.termin.TerminEntity;
 import kalenderanwendung.domaenen.termin.TerminService;
 import kalenderanwendung.domaenen.user.UserEntity;
@@ -9,6 +10,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import java.io.IOException;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -21,12 +24,14 @@ public class UserInterface {
     private static final Logger logger = LoggerFactory.getLogger(UserInterface.class);
     private static final DateTimeFormatter DATUM_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
+    private final CsvExportService csvExportService;
     private final UserRepository userRepository;
     private final TerminService terminService;
 
-    public UserInterface(UserRepository userRepository, TerminService terminService) {
+    public UserInterface(UserRepository userRepository, TerminService terminService, CsvExportService csvExportService) {
         this.userRepository = userRepository;
         this.terminService = terminService;
+        this.csvExportService = csvExportService;
     }
 
     @SuppressWarnings("PMD.SystemPrintln")
@@ -46,7 +51,8 @@ public class UserInterface {
         System.out.println("  1. Kalender anzeigen");
         System.out.println("  2. Kalender bearbeiten");
         System.out.println("  3. Logout");
-        System.out.println("  4. Beenden");
+        System.out.println("  4. Kalender als CSV Exportieren");
+        System.out.println("  5. Beenden");
         System.out.println();
     }
 
@@ -164,4 +170,54 @@ public class UserInterface {
             System.out.println("Fehler beim Löschen: " + fehlerGrund);
         }
     }
+
+    @SuppressWarnings("PMD.SystemPrintln")
+    public void zeigeTermineVonNutzerAn(Integer aktuellerBenutzer) {
+
+        if (aktuellerBenutzer == null) {
+            logger.warn("Terminübersicht abgebrochen: Keine Benutzer-ID vorhanden.");
+            System.out.println("Fehler: Kein Benutzer angemeldet.");
+            return;
+        }
+
+        logger.debug("Suche Termine für Benutzer ID={}", aktuellerBenutzer);
+
+        List<TerminEntity> termine =
+                terminService.getTermineFuerBenutzer(aktuellerBenutzer);
+
+        logger.debug("Termine für Benutzer ID={} gefunden.", aktuellerBenutzer);
+
+        if (termine.isEmpty()) {
+            logger.info("Keine Termine für Benutzer ID={} gefunden.",
+                    aktuellerBenutzer);
+            System.out.println("In deinem Kalender wurden keine Termine gefunden.");
+            return;
+        }
+
+        System.out.println("\n== Terminübersicht ==");
+
+        for (int i = 0; i < termine.size(); i++) {
+            TerminEntity termin = termine.get(i);
+
+            System.out.println(
+                    "[" + (i + 1) + "] "
+                            + termin.getTitel()
+                            + " (Start: " + termin.getAnfang() + ")"
+            );
+        }
+    }
+    public void exportiereKalender(Integer kalenderId) {
+        Path zielDatei = Path.of("/app/export/mein-kalender.csv");
+
+        try {
+            csvExportService.exportiereKalenderAlsCsv(kalenderId, zielDatei);
+
+            System.out.println("Kalender wurde erfolgreich exportiert.");
+            System.out.println("Datei: " + zielDatei.toAbsolutePath());
+
+        } catch (IOException e) {
+            System.out.println("Fehler beim CSV-Export: " + e.getMessage());
+        }
+    }
+
 }

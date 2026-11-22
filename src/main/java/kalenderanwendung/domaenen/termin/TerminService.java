@@ -80,6 +80,14 @@ public class TerminService {
         terminRepository.historisiereTerminById(terminId);
     }
 
+    public List<TerminEntity> getTermineFuerBenutzer(Integer benutzerId) {
+        if (benutzerId == null) {
+            throw new IllegalArgumentException("Benutzer-ID und Datum dürfen nicht null sein.");
+        }
+        KalenderEntity kalender = findeAktivenKalenderFuerBenutzer(benutzerId);
+        return terminRepository.findByKalenderEntityId(kalender.getId());
+    }
+
     public List<TerminEntity> getTermineFuerBenutzerUndDatum(Integer benutzerId, LocalDate tag) {
         if (benutzerId == null || tag == null) {
             throw new IllegalArgumentException("Benutzer-ID und Datum dürfen nicht null sein.");

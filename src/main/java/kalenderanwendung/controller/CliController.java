@@ -229,7 +229,7 @@ public class CliController {
 
                 System.out.println("=== Kalender anzeigen ===");
                 System.out.println();
-                System.out.println("Kalender anzeigen");
+                userInterface.zeigeTermineVonNutzerAn(benutzerId);
 
                 pause(scanner);
 
@@ -254,6 +254,16 @@ public class CliController {
             }
 
             case "4" -> {
+
+                logger.info("Export Kalender als CSV");
+                userInterface.exportiereKalender(benutzerId);
+
+                pause(scanner);
+
+                yield true;
+            }
+
+            case "5" -> {
 
                 logger.info(
                         "Beenden über Menü gewählt (Benutzer ID={}).",
