@@ -229,7 +229,7 @@ public class CliController {
 
                 System.out.println("=== Kalender anzeigen ===");
                 System.out.println();
-                System.out.println("Kalender anzeigen");
+                userInterface.zeigeTermineVonNutzerAn(benutzerId);
 
                 pause(scanner);
 
@@ -245,6 +245,8 @@ public class CliController {
 
             case "3" -> {
 
+                UserInterface.clearScreen();
+
                 logger.info(
                         "Logout für Benutzer ID={}.",
                         benutzerId
@@ -253,7 +255,49 @@ public class CliController {
                 yield true;
             }
 
+
             case "4" -> {
+
+                UserInterface.clearScreen();
+
+                logger.info(
+                        "Menüpunkt 4 (CSV-Export) ausgewählt. Benutzer ID={}.",
+                        benutzerId
+                );
+
+                System.out.println("CSV-Export wird gestartet...");
+
+                Optional.ofNullable(
+                        kalenderRepository.findKalenderByUserId(benutzerId)
+                ).ifPresentOrElse(
+                        kalender -> {
+                            logger.info(
+                                    "Kalender für Benutzer {} gefunden (Kalender-ID={}).",
+                                    benutzerId,
+                                    kalender.getId()
+                            );
+
+                            System.out.println("Kalender gefunden. Export wird gestartet...");
+
+                            userInterface.exportiereKalender(kalender.getId());
+                        },
+                        () -> {
+                            logger.warn(
+                                    "Kein Kalender für Benutzer ID={} gefunden.",
+                                    benutzerId
+                            );
+
+                            System.out.println("Kein Kalender gefunden.");
+                        }
+                );
+
+                pause(scanner);
+                yield true;
+            }
+
+
+
+            case "5" -> {
 
                 logger.info(
                         "Beenden über Menü gewählt (Benutzer ID={}).",

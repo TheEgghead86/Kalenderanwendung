@@ -1,3 +1,4 @@
+
 name: Datenbank und PMD check
 
 on:
@@ -15,16 +16,31 @@ jobs:
       - name: Repository auschecken
         uses: actions/checkout@v4
 
+      - name: Java 25 einrichten
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
       - name: Docker Compose im Hintergrund starten
         run: docker compose up -d
 
       - name: Warten, bis PostgreSQL bereit ist
         run: |
           echo "Warte auf Datenbank-Start..."
-          until docker compose exec -T postgres-db pg_isready -U kalenderMaster -d KAW_APP; do
-            sleep 1
+
+          for i in {1..30}; do
+            if docker compose exec -T postgres-db pg_isready -U kalenderMaster -d KAW_APP; then
+              echo "PostgreSQL ist betriebsbereit!"
+              exit 0
+            fi
+            sleep 2
           done
-          echo "PostgreSQL ist betriebsbereit!"
+
+          echo "::error::PostgreSQL konnte nicht gestartet werden!"
+          docker compose logs postgres-db
+          exit 1
 
       - name: JUnit Tests ausführen (Maven)
         run: mvn test
@@ -40,6 +56,13 @@ jobs:
       - name: Code auschecken
         uses: actions/checkout@v4
 
+      - name: Java 25 einrichten
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
       - name: PMD Source Code Analyzer
         uses: pmd/pmd-github-action@v2
         with:
@@ -51,12 +74,16 @@ jobs:
       - name: Abbruch bei PMD Verletzungen
         if: always()
         run: |
-          if [ -f pmd-report.sarif ]; then
-            violations=$(jq '[.runs[].results[]?] | length' pmd-report.sarif)
-            echo "PMD violations: $violations"
+          if [ ! -f pmd-report.sarif ]; then
+            echo "::error::PMD-Report fehlt!"
+            exit 1
+          fi
 
-            if [ "$violations" -gt 0 ]; then
-              echo "::error::PMD found $violations violations!"
-              exit 1
-            fi
+          violations=$(jq '[.runs[].results[]?] | length' pmd-report.sarif)
+
+          echo "PMD violations: $violations"
+
+          if [ "$violations" -gt 0 ]; then
+            echo "::error::PMD found $violations violations!"
+            exit 1
           fi

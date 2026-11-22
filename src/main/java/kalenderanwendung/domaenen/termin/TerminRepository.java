@@ -34,5 +34,7 @@ public interface TerminRepository extends JpaRepository<TerminEntity, Integer> {
             @Param("kalenderId") Integer kalenderId,
             @Param("tag") LocalDate tag
     );
+@Query("SELECT t FROM TerminEntity t WHERE t.kalenderEntity.id = :kalenderId AND t.istGeloescht = false")
+List<TerminEntity> findByKalenderEntityId(@Param("kalenderId") Integer kalenderId);
 
 }
