@@ -10,6 +10,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 @SuppressWarnings("PMD.GuardLogStatement")
 public final class DockerCliLauncher {
@@ -22,7 +23,22 @@ public final class DockerCliLauncher {
     public static void main(String[] args) throws Exception {
         Path projectDir = Paths.get("").toAbsolutePath();
         Path logFile = projectDir.resolve("logs").resolve("kalender-app.log");
+        AtomicBoolean stackHeruntergefahren = new AtomicBoolean(false);
         log.info("DockerCliLauncher gestartet in '{}'", projectDir);
+
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            if (stackHeruntergefahren.compareAndSet(false, true)) {
+                try {
+                    log.info("Shutdown-Hook ausgelöst: Fahre Docker-Compose-Stack herunter...");
+                    runProcess(projectDir, List.of("docker", "compose", "down"));
+                    log.info("Docker-Compose-Stack über Shutdown-Hook beendet.");
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } catch (Exception e) {
+                    log.warn("Fehler im Shutdown-Hook beim Herunterfahren: {}", e.getMessage());
+                }
+            }
+        }, "docker-compose-shutdown-hook"));
 
         boolean openLogWindow = false;
         List<String> cliArgs = new ArrayList<>();
@@ -47,7 +63,9 @@ public final class DockerCliLauncher {
                 openLogWindow(projectDir, logFile);
             }
 
-            List<String> cliCommand = new ArrayList<>(List.of("docker", "compose", "run", "--rm", "cli"));
+            List<String> cliCommand = new ArrayList<>(
+                    List.of("docker", "compose", "run", "--build", "--rm", "cli")
+            );
             cliCommand.addAll(cliArgs);
             log.info("Starte CLI-Container mit Argumenten: {}", cliArgs);
             runProcess(projectDir, cliCommand);
@@ -55,12 +73,14 @@ public final class DockerCliLauncher {
             log.error("Fehler während der Ausführung im DockerCliLauncher: {}", e.getMessage(), e);
             throw e;
         } finally {
-            log.info("Fahre Docker-Compose-Stack herunter (docker compose down)...");
-            try {
-                runProcess(projectDir, List.of("docker", "compose", "down"));
-                log.info("Docker-Compose-Stack erfolgreich beendet.");
-            } catch (Exception e) {
-                log.error("Fehler beim Ausführen von 'docker compose down': {}", e.getMessage(), e);
+            if (stackHeruntergefahren.compareAndSet(false, true)) {
+                log.info("Fahre Docker-Compose-Stack herunter (docker compose down)...");
+                try {
+                    runProcess(projectDir, List.of("docker", "compose", "down"));
+                    log.info("Docker-Compose-Stack erfolgreich beendet.");
+                } catch (Exception e) {
+                    log.error("Fehler beim Ausführen von 'docker compose down': {}", e.getMessage(), e);
+                }
             }
         }
     }

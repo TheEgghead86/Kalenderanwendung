@@ -54,8 +54,10 @@ public class CliController {
         scanner.nextLine();
     }
 
+
     public void start() {
         try (Scanner scanner = new Scanner(System.in)) {
+
             logger.info("CLI-Dialog gestartet.");
 
             UserInterface.clearScreen();
@@ -73,33 +75,55 @@ public class CliController {
                     registriereNeuenNutzer(scanner);
                     break;
                 }
+
                 if ("2".equals(startInput)) {
                     break;
                 }
 
-                System.out.println("Ungültige Eingabe. Bitte 1 oder 2 eingeben.");
+                System.out.println(
+                        "Ungültige Eingabe. Bitte 1 oder 2 eingeben."
+                );
             }
 
-            UserEntity angemeldeterBenutzer = userInterface.benutzerAnmelden(scanner);
+            UserEntity angemeldeterBenutzer =
+                    userInterface.benutzerAnmelden(scanner);
+
             String username = angemeldeterBenutzer.getVorname();
-            logger.info("Benutzer angemeldet (ID={}).", angemeldeterBenutzer.getId());
+
+            logger.info(
+                    "Benutzer angemeldet (ID={}).",
+                    angemeldeterBenutzer.getId()
+            );
 
             boolean running = true;
+
             while (running) {
                 UserInterface.hauptFenster(username);
                 System.out.print("Auswahl: ");
+
                 String input = scanner.nextLine().strip();
 
-                running = verarbeiteHauptmenue(scanner, input, angemeldeterBenutzer);
+                running = verarbeiteHauptmenue(
+                        scanner,
+                        input,
+                        angemeldeterBenutzer
+                );
 
                 if ("3".equals(input)) {
-                    angemeldeterBenutzer = userInterface.benutzerAnmelden(scanner);
+                    angemeldeterBenutzer =
+                            userInterface.benutzerAnmelden(scanner);
+
                     username = angemeldeterBenutzer.getVorname();
-                    logger.info("Neuer Benutzer angemeldet (ID={}).", angemeldeterBenutzer.getId());
+
+                    logger.info(
+                            "Neuer Benutzer angemeldet (ID={}).",
+                            angemeldeterBenutzer.getId()
+                    );
                 }
             }
         }
     }
+
 
     private void registriereNeuenNutzer(Scanner scanner) {
 
@@ -239,8 +263,6 @@ public class CliController {
                 UserInterface.clearScreen();
 
                 System.out.println("Anwendung wird beendet...");
-
-                dataBaseControl.stopDatabaseDirectly();
 
                 yield false;
             }

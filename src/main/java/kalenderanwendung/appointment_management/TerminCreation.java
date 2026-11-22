@@ -20,7 +20,7 @@ public class TerminCreation {
         }
 
         System.out.println("=== Termin erstellen ===");
-        //Titel dard nicht blank/null sein
+        //Titel card nicht blank/null sein
         String titel = mandatoryText(scanner, "Titel: ");
         //Eingabe des Termin-Starts
         LocalDateTime begin = time(scanner, "Beginn (TT.MM.JJJJ HH:mm): ");
