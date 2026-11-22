@@ -15,10 +15,14 @@ Für die Nutzung der Anwendung werden folgende Komponenten benötigt:
 ## Start der Anwendung
 
 1. Docker starten.
-
+2. Terminal öffnen
+3. Pfad zur Kalenderanwendung eingeben
 ```bash
 cd pfadZurKalenderanwendung
 ```
+4. Kalenderanwendung ausführen 
+
+
 Für Windows nutzer:
 ```bash
 ./start.bat
@@ -27,8 +31,6 @@ Für Mac/Linux nutzer:
 ```bash
 ./start.sh
 ```
-
-Die Anwendung verwendet Docker zur Bereitstellung der PostgreSQL-Datenbank.
 
 ## Datenbank
 
@@ -61,10 +63,9 @@ Die Anwendungslogs werden in `logs/kalender-app.log` gespeichert. Auch dieser Or
 
 Für die Entwicklung werden folgende Komponenten benötigt:
 
-- Java (passende Projektversion)
+- Java 25
 - Maven
 - Docker
-- Docker Compose
 - Eine IDE mit Java- und Maven-Unterstützung (empfohlen)
 
 ### Projekt klonen
