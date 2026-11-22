@@ -11,11 +11,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.Optional;
 import java.util.Scanner;
 
 @Component
@@ -206,18 +208,41 @@ public class UserInterface {
             );
         }
     }
+
+
+
     public void exportiereKalender(Integer kalenderId) {
         Path zielDatei = Path.of("/app/export/mein-kalender.csv");
 
         try {
+            Files.createDirectories(zielDatei.getParent());
             csvExportService.exportiereKalenderAlsCsv(kalenderId, zielDatei);
+
+            Optional.ofNullable(kalenderId).ifPresent(id ->
+                    logger.info(
+                            "Kalender {} erfolgreich exportiert nach {}.",
+                            id,
+                            zielDatei.toAbsolutePath()
+                    )
+            );
 
             System.out.println("Kalender wurde erfolgreich exportiert.");
             System.out.println("Datei: " + zielDatei.toAbsolutePath());
 
         } catch (IOException e) {
+            Optional.ofNullable(e).ifPresent(exception ->
+                    logger.error(
+                            "CSV-Export für Kalender {} fehlgeschlagen.",
+                            kalenderId,
+                            exception
+                    )
+            );
+
             System.out.println("Fehler beim CSV-Export: " + e.getMessage());
         }
     }
+
+
+
 
 }
