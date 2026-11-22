@@ -254,14 +254,29 @@ public class CliController {
             }
 
             case "4" -> {
+                KalenderEntity kalender =
+                        kalenderRepository.findKalenderByUserId(benutzerId);
 
-                logger.info("Export Kalender als CSV");
-                userInterface.exportiereKalender(benutzerId);
+                if (kalender == null) {
+                    logger.warn(
+                            "Kein Kalender für Benutzer ID={} gefunden.",
+                            benutzerId
+                    );
 
-                pause(scanner);
+                    System.out.println("Kein Kalender gefunden.");
+                } else {
+                    Integer kalenderId = kalender.getId();
+                    logger.info(
+                            "Export Kalender als CSV (Kalender-ID: {}).",
+                            kalenderId
+                    );
+
+                    userInterface.exportiereKalender(kalender.getId());
+                }
 
                 yield true;
             }
+
 
             case "5" -> {
 
