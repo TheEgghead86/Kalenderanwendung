@@ -5,7 +5,9 @@ import kalenderanwendung.appointment_management.Termin;
 import kalenderanwendung.domaenen.kalender.KalenderEntity;
 import kalenderanwendung.domaenen.kalender.KalenderRepository;
 import kalenderanwendung.domaenen.terminteilnehmerentity.TerminTeilnehmerService;
+import kalenderanwendung.domaenen.terminteilnehmerentity.TerminTeilnehmerEntity;
 import kalenderanwendung.domaenen.user.UserEntity;
+import kalenderanwendung.domaenen.user.UserRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -48,6 +50,8 @@ class TerminServiceTest {
     private TerminTeilnehmerService terminTeilnehmerService;
     @Mock
     private EntityManager entityManager;
+    @Mock
+    private UserRepository userRepository;
 
     private TerminService service;
     private UserEntity owner;
@@ -108,6 +112,7 @@ class TerminServiceTest {
         ArgumentCaptor<TerminEntity> captor = ArgumentCaptor.forClass(TerminEntity.class);
         verify(terminRepository).save(captor.capture());
         TerminEntity uebergeben = captor.getValue();
+        verify(terminTeilnehmerService).syncTeilnehmer(uebergeben, List.of("Anna"));
         Assertions.assertAll(
                 () -> Assertions.assertEquals(100, gespeichert.getId()),
                 () -> Assertions.assertSame(kalender, uebergeben.getKalenderEntity()),
@@ -116,6 +121,42 @@ class TerminServiceTest {
                 () -> Assertions.assertEquals(Timestamp.valueOf(BEGINN), uebergeben.getAnfang()),
                 () -> Assertions.assertEquals(Timestamp.valueOf(ENDE), uebergeben.getEnde()),
                 () -> Assertions.assertTrue(uebergeben.getIstGanztaegig()));
+    }
+
+    @Test
+    void speichereTerminLehntUnbekannteTeilnehmerAb() {
+        when(kalenderRepository.findById(1)).thenReturn(Optional.of(kalender));
+        when(userRepository.findByVorname("Unbekannt")).thenReturn(null);
+        TerminService mitTeilnehmerPruefung = new TerminService(terminRepository,
+                kalenderRepository, new TerminTeilnehmerService(userRepository));
+        Termin neu = new Termin("Razputin", "Titel", BEGINN, ENDE,
+                "", List.of("Unbekannt"));
+
+        IllegalArgumentException exception = Assertions.assertThrows(
+                IllegalArgumentException.class,
+                () -> mitTeilnehmerPruefung.speichereTermin(1, neu));
+
+        Assertions.assertEquals("Der Teilnehmer 'Unbekannt' wurde nicht gefunden.",
+                exception.getMessage());
+        verify(terminRepository, never()).save(any(TerminEntity.class));
+    }
+
+    @Test
+    void aendereTerminLehntUnbekannteTeilnehmerAb() {
+        stubGefundenerTermin();
+        when(userRepository.findByVorname("Anna")).thenReturn(null);
+        TerminService mitTeilnehmerPruefung = new TerminService(terminRepository,
+                kalenderRepository, new TerminTeilnehmerService(userRepository));
+        ReflectionTestUtils.setField(mitTeilnehmerPruefung, "entityManager", entityManager);
+
+        TerminUpdateException exception = Assertions.assertThrows(
+                TerminUpdateException.class,
+                () -> mitTeilnehmerPruefung.aendereTermin(10, 100, aenderung()));
+
+        Assertions.assertTrue(exception.getMessage().contains(
+                "Der Teilnehmer 'Anna' wurde nicht gefunden."));
+        verify(terminRepository, never()).saveAndFlush(any(TerminEntity.class));
+        verify(entityManager).refresh(entity);
     }
 
     @Test
@@ -219,6 +260,59 @@ class TerminServiceTest {
 
         Assertions.assertTrue(exception.getCause().getMessage().contains("gehört nicht"));
         verify(terminRepository, never()).saveAndFlush(entity);
+    }
+
+    @Test
+    void entferntNurEigeneTeilnahmeUndBehaeltAndereTeilnehmerUndTermin() {
+        UserEntity gast = new UserEntity();
+        gast.setId(20);
+        TerminTeilnehmerEntity eigeneTeilnahme = new TerminTeilnehmerEntity();
+        eigeneTeilnahme.setUserEntity(gast);
+        UserEntity andererGast = new UserEntity();
+        andererGast.setId(30);
+        TerminTeilnehmerEntity andereTeilnahme = new TerminTeilnehmerEntity();
+        andereTeilnahme.setUserEntity(andererGast);
+        entity.getTeilnehmerListe().addAll(List.of(eigeneTeilnahme, andereTeilnahme));
+        when(terminRepository.findById(100)).thenReturn(Optional.of(entity));
+
+        service.entferneEigeneTeilnahme(20, 100);
+
+        Assertions.assertEquals(List.of(andereTeilnahme), entity.getTeilnehmerListe());
+        Assertions.assertSame(kalender, entity.getKalenderEntity());
+        Assertions.assertEquals("Alter Titel", entity.getTitel());
+        verify(terminRepository).saveAndFlush(entity);
+        verify(terminRepository, never()).delete(any(TerminEntity.class));
+    }
+
+    @Test
+    void unbeteiligterNutzerKannKeineTeilnahmeEntfernen() {
+        when(terminRepository.findById(100)).thenReturn(Optional.of(entity));
+
+        Assertions.assertThrows(IllegalArgumentException.class,
+                () -> service.entferneEigeneTeilnahme(20, 100));
+
+        verify(terminRepository, never()).saveAndFlush(any(TerminEntity.class));
+    }
+
+    @Test
+    void besitzerKannSeineTeilnahmeNichtEntfernen() {
+        when(terminRepository.findById(100)).thenReturn(Optional.of(entity));
+
+        Assertions.assertThrows(IllegalArgumentException.class,
+                () -> service.entferneEigeneTeilnahme(10, 100));
+
+        verify(terminRepository, never()).saveAndFlush(any(TerminEntity.class));
+    }
+
+    @Test
+    void kalenderansichtEnthaeltAuchTeilnahmenAnFremdenTerminen() {
+        when(terminRepository.findeKalenderTermine(20)).thenReturn(List.of(entity));
+
+        List<Termin> termine = service.findeKalenderTermine(20);
+
+        Assertions.assertEquals(1, termine.size());
+        Assertions.assertEquals(entity.getId(), termine.get(0).getId());
+        Assertions.assertEquals("Razputin", termine.get(0).getTerminOwner());
     }
 
     @Test

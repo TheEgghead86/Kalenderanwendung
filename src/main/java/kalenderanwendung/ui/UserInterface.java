@@ -71,6 +71,25 @@ public class UserInterface {
         System.out.println(beschreibe(termin));
     }
 
+    public void zeigeTermine(List<Termin> termine, Integer userId) {
+        if (termine == null || termine.isEmpty()) {
+            System.out.println("Keine Termine vorhanden.");
+            return;
+        }
+        for (Termin termin : termine) {
+            if (userId.equals(termin.getTerminOwnerId())) {
+                zeigeTermin(termin);
+            }
+        }
+        List<Termin> einladungen = termine.stream()
+                .filter(termin -> !userId.equals(termin.getTerminOwnerId())).toList();
+        if (!einladungen.isEmpty()) {
+            System.out.println("----------------------------------------");
+            System.out.println("Eingeladene Termine:");
+            zeigeTermine(einladungen);
+        }
+    }
+
     private String beschreibe(Termin termin) {
         return "ID: " + termin.getId()
                 + " | Titel: " + termin.getTitel()

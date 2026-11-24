@@ -3,7 +3,9 @@ package kalenderanwendung.controller;
 import kalenderanwendung.appointment_management.Termin;
 import kalenderanwendung.appointment_management.TerminAenderung;
 import kalenderanwendung.appointment_management.TerminCreation;
+import kalenderanwendung.appointment_management.TerminEingabe;
 import kalenderanwendung.domaenen.termin.TerminUpdateException;
+import kalenderanwendung.domaenen.terminteilnehmerentity.TerminTeilnehmerService;
 import kalenderanwendung.ui.UserInterface;
 import kalenderanwendung.domaenen.user.UserService;
 import org.springframework.stereotype.Component;
@@ -22,17 +24,20 @@ public class CliController {
     private final UserService userService;
     private final TerminService terminService;
     private final KalenderRepository kalenderRepository;
+    private final TerminTeilnehmerService terminTeilnehmerService;
 
     public CliController(UserInterface userInterface,
                          DataBaseControl dataBaseControl,
                          UserService userService,
                          TerminService terminService,
-                         KalenderRepository kalenderRepository) {
+                         KalenderRepository kalenderRepository,
+                         TerminTeilnehmerService terminTeilnehmerService) {
         this.userInterface = userInterface;
         this.dataBaseControl = dataBaseControl;
         this.userService = userService;
         this.terminService = terminService;
         this.kalenderRepository = kalenderRepository;
+        this.terminTeilnehmerService = terminTeilnehmerService;
     }
 
     public void start() {
@@ -68,7 +73,9 @@ public class CliController {
                 input = scanner.nextLine();
 
                 switch (input) {
-                    case "1" -> System.out.println("Kalender anzeigen");
+                    case "1" -> userInterface.zeigeTermine(
+                            terminService.findeKalenderTermine(angemeldeterBenutzer.getId()),
+                            angemeldeterBenutzer.getId());
                     case "2" -> {
                         userInterface.kalenderBearbeiten();
                         String subInput = scanner.nextLine();
@@ -84,7 +91,9 @@ public class CliController {
                                 }
 
                                 try {
-                                    Termin termin = new TerminCreation().create(scanner, username);
+                                    Termin termin = new TerminCreation().create(scanner, username,
+                                            teilnehmer -> terminTeilnehmerService.pruefeTeilnehmer(
+                                                    teilnehmer, kalender.getUserEntity().getId()));
 
                                     terminService.speichereTermin(kalender.getId(), termin);
 
@@ -97,9 +106,10 @@ public class CliController {
                             case "2" -> System.out.println("Schnittstelle zu UC2");
                             case "3" -> {
                                 try {
+                                    Integer ownerId = angemeldeterBenutzer.getId();
                                     List<Termin> termine = terminService
-                                            .findeTermine(angemeldeterBenutzer.getId());
-                                    userInterface.zeigeTermine(termine);
+                                            .findeKalenderTermine(ownerId);
+                                    userInterface.zeigeTermine(termine, ownerId);
 
                                     System.out.print("Termin-ID zum Ändern: ");
                                     if (!scanner.hasNextLine()) {
@@ -109,12 +119,27 @@ public class CliController {
                                     Integer terminId = Integer.valueOf(
                                             scanner.nextLine().strip());
 
-                                    Termin aktuell = terminService.findeTermin(
-                                            terminId, angemeldeterBenutzer.getId());
+                                    Termin aktuell = termine.stream()
+                                            .filter(termin -> terminId.equals(termin.getId()))
+                                            .findFirst().orElseThrow(() -> new IllegalArgumentException(
+                                                    "Der Termin ist nicht in deinem Kalender vorhanden."));
                                     userInterface.zeigeTermin(aktuell);
 
+                                    if (!ownerId.equals(aktuell.getTerminOwnerId())) {
+                                        boolean entfernen = TerminEingabe.ganztaegig(scanner,
+                                                "Eigene Teilnahme entfernen? (j/n): ", false,
+                                                "Eingabe beendet.");
+                                        if (entfernen) {
+                                            terminService.entferneEigeneTeilnahme(ownerId, terminId);
+                                            System.out.println("Deine Teilnahme wurde entfernt.");
+                                        }
+                                        break;
+                                    }
+
                                     Termin geaendert = new TerminAenderung()
-                                            .aendere(scanner, aktuell);
+                                            .aendere(scanner, aktuell,
+                                                    teilnehmer -> terminTeilnehmerService.pruefeTeilnehmer(
+                                                            teilnehmer, ownerId));
                                     terminService.aendereTermin(
                                             angemeldeterBenutzer.getId(),
                                             terminId, geaendert);

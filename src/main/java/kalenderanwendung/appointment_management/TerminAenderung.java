@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Scanner;
+import java.util.function.Consumer;
 
 /** Erfasst die Änderungen an einem bestehenden Termin. */
 public class TerminAenderung {
@@ -12,6 +13,11 @@ public class TerminAenderung {
             "Eingabe beendet! Es wurde kein Termin geändert.";
 
     public Termin aendere(Scanner scanner, Termin aktuell) {
+        return aendere(scanner, aktuell, teilnehmer -> { });
+    }
+
+    public Termin aendere(Scanner scanner, Termin aktuell,
+                          Consumer<List<String>> teilnehmerPruefung) {
         if (scanner == null) {
             throw new IllegalArgumentException("Der Scanner darf nicht null sein.");
         }
@@ -56,14 +62,15 @@ public class TerminAenderung {
 
         String alteTeilnehmer = String.join(", ",
                 aktuell.getTeilnehmer().stream().map(String::valueOf).toList());
-        List<String> teilnehmer = TerminEingabe.teilnehmerMitStandard(scanner,
+        List<String> teilnehmer = TerminEingabe.teilnehmerMitPruefung(scanner,
                 "Teilnehmer, durch Komma getrennt [" + alteTeilnehmer + "]: ",
-                aktuell.getTeilnehmer(), EOF);
+                aktuell.getTeilnehmer(), EOF, teilnehmerPruefung);
 
         // Owner und ID werden bewusst aus dem alten Termin übernommen.
         Termin geaendert = new Termin(aktuell.getTerminOwner(), titel, begin, ende,
                 beschreibung, teilnehmer);
         geaendert.setId(aktuell.getId());
+        geaendert.setTerminOwnerId(aktuell.getTerminOwnerId());
         geaendert.setGanztaegig(ganztaegig);
         return geaendert;
     }

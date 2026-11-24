@@ -41,6 +41,10 @@ public final class TerminMapper {
         Termin termin = new Termin(owner, entity.getTitel(), begin, ende,
                 entity.getBeschreibung(), List.copyOf(teilnehmer));
         termin.setId(entity.getId());
+        if (entity.getKalenderEntity() != null
+                && entity.getKalenderEntity().getUserEntity() != null) {
+            termin.setTerminOwnerId(entity.getKalenderEntity().getUserEntity().getId());
+        }
         termin.setGanztaegig(Boolean.TRUE.equals(entity.getIstGanztaegig()));
         return termin;
     }

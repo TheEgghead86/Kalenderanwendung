@@ -111,6 +111,70 @@ class DBTests {
     }
 
     @Test
+    void eigeneTeilnahmeEntfernenEntferntNurDenKalendereintragDesGastes() {
+        UserEntity gast = speichereUser("Gast-" + UUID.randomUUID());
+        UserEntity andererGast = speichereUser("AndererGast-" + UUID.randomUUID());
+        Termin termin = new Termin(owner.getVorname(), "Einladung",
+                BEGINN, ENDE, "", List.of(gast.getVorname(), andererGast.getVorname()));
+        Integer terminId = terminService.speichereTermin(kalender.getId(), termin).getId();
+        entityManager.flush();
+        entityManager.clear();
+
+        terminService.entferneEigeneTeilnahme(gast.getId(), terminId);
+        entityManager.clear();
+
+        Assertions.assertAll(
+                () -> Assertions.assertTrue(terminService.findeKalenderTermine(gast.getId()).isEmpty()),
+                () -> Assertions.assertEquals(1, terminService.findeKalenderTermine(owner.getId()).size()),
+                () -> Assertions.assertEquals(1, terminService.findeKalenderTermine(andererGast.getId()).size()),
+                () -> Assertions.assertTrue(terminRepository.existsById(terminId)));
+    }
+
+    @Test
+    void teilnehmerSiehtTerminImEigenenKalenderUndNachEntfernungNichtMehr() {
+        UserEntity teilnehmer = speichereUser("Gast-" + UUID.randomUUID());
+        UserEntity unbeteiligt = speichereUser("Unbeteiligt-" + UUID.randomUUID());
+        Termin termin = new Termin(owner.getVorname(), "Gemeinsamer Termin",
+                BEGINN, ENDE, "", List.of(teilnehmer.getVorname()));
+        Integer terminId = terminService.speichereTermin(kalender.getId(), termin).getId();
+        entityManager.flush();
+        entityManager.clear();
+
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(List.of(terminId), terminService
+                        .findeKalenderTermine(owner.getId()).stream().map(Termin::getId).toList()),
+                () -> Assertions.assertEquals(List.of(terminId), terminService
+                        .findeKalenderTermine(teilnehmer.getId()).stream().map(Termin::getId).toList()),
+                () -> Assertions.assertTrue(terminService
+                        .findeKalenderTermine(unbeteiligt.getId()).isEmpty()));
+
+        Termin ohneTeilnehmer = new Termin(owner.getVorname(), "Gemeinsamer Termin",
+                BEGINN, ENDE, "", List.of());
+        terminService.aendereTermin(owner.getId(), terminId, ohneTeilnehmer);
+        entityManager.flush();
+        entityManager.clear();
+
+        Assertions.assertTrue(terminService.findeKalenderTermine(teilnehmer.getId()).isEmpty());
+        Assertions.assertEquals(1, terminService.findeKalenderTermine(owner.getId()).size());
+    }
+
+    @Test
+    void hinzufuegenSpeichertVorhandeneTeilnehmerInDerDatenbank() {
+        UserEntity teilnehmer = speichereUser("Teilnehmer-" + UUID.randomUUID());
+        Termin termin = new Termin(owner.getVorname(), "Mit Teilnehmer",
+                BEGINN, ENDE, "", List.of(teilnehmer.getVorname()));
+
+        Integer terminId = terminService.speichereTermin(kalender.getId(), termin).getId();
+        entityManager.flush();
+        entityManager.clear();
+
+        TerminEntity geladen = terminRepository.findById(terminId).orElseThrow();
+        Assertions.assertEquals(1, geladen.getTeilnehmerListe().size());
+        Assertions.assertEquals(teilnehmer.getId(),
+                geladen.getTeilnehmerListe().get(0).getUserEntity().getId());
+    }
+
+    @Test
     void hinzufuegenSpeichertTerminInDerDatenbank() {
         Integer terminId = speichereTermin("DB-Termin");
 
