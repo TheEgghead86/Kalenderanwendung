@@ -22,13 +22,13 @@ public class UserInterface {
         while(isValid) {
             System.out.println("Email eingeben");
             email = sc.nextLine();
-            if (userRepository.existsByEmail(email)) {
+            if (userRepository.existsByEmailIgnoreCase(email)) {
                 isValid = false;
             } else {
                 System.out.println("Ungueltiger Nutzer");
             }
         }
-        return userRepository.getByEmail(email).getVorname();
+        return userRepository.getByEmailIgnoreCase(email).getVorname();
     }
 
     public static void hauptFenster(String username) {
@@ -85,7 +85,7 @@ public class UserInterface {
             System.out.println("Email eingeben");
             String email = scanner.nextLine().strip();
 
-            UserEntity benutzer = userRepository.findByEmail(email);
+            UserEntity benutzer = userRepository.findByEmailIgnoreCase(email);
 
             if (benutzer != null) {
                 return benutzer;

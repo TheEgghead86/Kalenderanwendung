@@ -10,6 +10,7 @@ import kalenderanwendung.domaenen.terminteilnehmerentity.TerminTeilnehmerEntity;
 import kalenderanwendung.domaenen.terminteilnehmerentity.TerminTeilnehmerService;
 import kalenderanwendung.domaenen.user.UserEntity;
 import kalenderanwendung.domaenen.user.UserRepository;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,12 +24,9 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Datenbanktests für Hinzufügen, Ändern und Löschen von Terminen.
@@ -88,10 +86,28 @@ class DBTests {
         Termin termin = new Termin(owner.getVorname(), titel,
                 BEGINN, ENDE, "Notiz", List.of());
         TerminEntity gespeichert = terminService.speichereTermin(kalender.getId(), termin);
-        assertNotNull(gespeichert.getId());
+        Assertions.assertNotNull(gespeichert.getId());
         entityManager.flush();
         entityManager.clear();
         return gespeichert.getId();
+    }
+
+    @Test
+    void emailSucheIgnoriertGrossUndKleinschreibung() {
+        entityManager.flush();
+        entityManager.clear();
+
+        String kleingeschrieben = owner.getEmail().toLowerCase(Locale.ROOT);
+        String grossgeschrieben = owner.getEmail().toUpperCase(Locale.ROOT);
+
+        for (String email : List.of(owner.getEmail(), kleingeschrieben, grossgeschrieben)) {
+            Assertions.assertAll(
+                    () -> Assertions.assertTrue(userRepository.existsByEmailIgnoreCase(email)),
+                    () -> Assertions.assertEquals(owner.getId(),
+                            userRepository.findByEmailIgnoreCase(email).getId()),
+                    () -> Assertions.assertEquals(owner.getId(),
+                            userRepository.getByEmailIgnoreCase(email).getId()));
+        }
     }
 
     @Test
@@ -100,12 +116,12 @@ class DBTests {
 
         TerminEntity geladen = terminRepository.findById(terminId).orElseThrow();
 
-        assertAll(
-                () -> assertEquals("DB-Termin", geladen.getTitel()),
-                () -> assertEquals("Notiz", geladen.getBeschreibung()),
-                () -> assertEquals(BEGINN, geladen.getAnfang().toLocalDateTime()),
-                () -> assertEquals(ENDE, geladen.getEnde().toLocalDateTime()),
-                () -> assertEquals(kalender.getId(), geladen.getKalenderEntity().getId()));
+        Assertions.assertAll(
+                () -> Assertions.assertEquals("DB-Termin", geladen.getTitel()),
+                () -> Assertions.assertEquals("Notiz", geladen.getBeschreibung()),
+                () -> Assertions.assertEquals(BEGINN, geladen.getAnfang().toLocalDateTime()),
+                () -> Assertions.assertEquals(ENDE, geladen.getEnde().toLocalDateTime()),
+                () -> Assertions.assertEquals(kalender.getId(), geladen.getKalenderEntity().getId()));
     }
 
     @Test
@@ -123,17 +139,17 @@ class DBTests {
         entityManager.clear();
 
         TerminEntity geladen = terminRepository.findById(terminId).orElseThrow();
-        assertAll(
-                () -> assertEquals("Geändert", geladen.getTitel()),
-                () -> assertEquals("Neue Notiz", geladen.getBeschreibung()),
-                () -> assertEquals(NEUER_BEGINN, geladen.getAnfang().toLocalDateTime()),
-                () -> assertEquals(NEUES_ENDE, geladen.getEnde().toLocalDateTime()),
-                () -> assertEquals(kalender.getId(), geladen.getKalenderEntity().getId()),
-                () -> assertEquals(owner.getId(),
+        Assertions.assertAll(
+                () -> Assertions.assertEquals("Geändert", geladen.getTitel()),
+                () -> Assertions.assertEquals("Neue Notiz", geladen.getBeschreibung()),
+                () -> Assertions.assertEquals(NEUER_BEGINN, geladen.getAnfang().toLocalDateTime()),
+                () -> Assertions.assertEquals(NEUES_ENDE, geladen.getEnde().toLocalDateTime()),
+                () -> Assertions.assertEquals(kalender.getId(), geladen.getKalenderEntity().getId()),
+                () -> Assertions.assertEquals(owner.getId(),
                         geladen.getKalenderEntity().getUserEntity().getId()),
-                () -> assertEquals(1, geladen.getTeilnehmerListe().size()));
+                () -> Assertions.assertEquals(1, geladen.getTeilnehmerListe().size()));
         TerminTeilnehmerEntity teilnahme = geladen.getTeilnehmerListe().get(0);
-        assertEquals(teilnehmerName, teilnahme.getUserEntity().getVorname());
+        Assertions.assertEquals(teilnehmerName, teilnahme.getUserEntity().getVorname());
     }
 
     @Test
@@ -144,6 +160,6 @@ class DBTests {
         entityManager.flush();
         entityManager.clear();
 
-        assertTrue(terminRepository.findById(terminId).isEmpty());
+        Assertions.assertTrue(terminRepository.findById(terminId).isEmpty());
     }
 }

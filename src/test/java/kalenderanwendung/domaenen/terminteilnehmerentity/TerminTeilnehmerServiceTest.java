@@ -3,6 +3,7 @@ package kalenderanwendung.domaenen.terminteilnehmerentity;
 import kalenderanwendung.domaenen.termin.TerminEntity;
 import kalenderanwendung.domaenen.user.UserEntity;
 import kalenderanwendung.domaenen.user.UserRepository;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,9 +13,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -58,7 +56,7 @@ class TerminTeilnehmerServiceTest {
 
         service.syncTeilnehmer(termin, List.of("Anna", "Ben"));
 
-        assertEquals(2, termin.getTeilnehmerListe().size());
+        Assertions.assertEquals(2, termin.getTeilnehmerListe().size());
     }
 
     @Test
@@ -68,9 +66,9 @@ class TerminTeilnehmerServiceTest {
 
         service.syncTeilnehmer(termin, List.of("Ben"));
 
-        assertAll(
-                () -> assertEquals(1, termin.getTeilnehmerListe().size()),
-                () -> assertEquals("Ben",
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(1, termin.getTeilnehmerListe().size()),
+                () -> Assertions.assertEquals("Ben",
                         termin.getTeilnehmerListe().get(0).getUserEntity().getVorname()));
     }
 
@@ -80,17 +78,17 @@ class TerminTeilnehmerServiceTest {
 
         service.syncTeilnehmer(termin, List.of());
 
-        assertEquals(0, termin.getTeilnehmerListe().size());
+        Assertions.assertEquals(0, termin.getTeilnehmerListe().size());
     }
 
     @Test
     void lehntUnbekanntenTeilnehmerAb() {
         when(userRepository.findByVorname("Unbekannt")).thenReturn(null);
 
-        IllegalArgumentException exception = assertThrows(
+        IllegalArgumentException exception = Assertions.assertThrows(
                 IllegalArgumentException.class,
                 () -> service.syncTeilnehmer(termin, List.of("Unbekannt")));
-        assertEquals("Der Teilnehmer 'Unbekannt' wurde nicht gefunden.",
+        Assertions.assertEquals("Der Teilnehmer 'Unbekannt' wurde nicht gefunden.",
                 exception.getMessage());
     }
 }

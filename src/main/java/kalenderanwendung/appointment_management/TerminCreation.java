@@ -25,7 +25,10 @@ public class TerminCreation {
         boolean ganztaegig = TerminEingabe.ganztaegig(
                 scanner, "Ganztägig? (j/n): ", false, EOF);
 
-        LocalDateTime begin = TerminEingabe.begin(scanner, "Beginn: ", null, EOF);
+        LocalDateTime begin = ganztaegig
+                ? TerminEingabe.begin(scanner, "Beginn: ", null, EOF)
+                : TerminEingabe.zeitpunktMitUhrzeit(scanner,
+                        "Beginn (mit Uhrzeit): ", null, EOF);
 
         LocalDateTime end;
         if (ganztaegig) {
@@ -35,7 +38,8 @@ public class TerminCreation {
             begin = datum.atStartOfDay();
             end = datum.atTime(23, 59);
         } else {
-            end = TerminEingabe.ende(scanner, "Ende: ", begin, EOF);
+            end = TerminEingabe.zeitpunktMitUhrzeit(scanner,
+                    "Ende (mit Uhrzeit): ", begin, EOF);
         }
 
         String beschreibung = TerminEingabe.line(

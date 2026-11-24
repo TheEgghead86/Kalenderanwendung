@@ -34,6 +34,6 @@ public class UserService {
     }
 
     public Boolean checkIfUserExists(String email) {
-        return userRepository.existsByEmail(email);
+        return userRepository.existsByEmailIgnoreCase(email);
     }
 }

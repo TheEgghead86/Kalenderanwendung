@@ -212,6 +212,37 @@ public final class TerminEingabe {
         return parseEnde(eingabe, LocalDate.now());
     }
 
+    /** Liest einen Zeitpunkt mit expliziter Uhrzeit für einen nicht ganztägigen Termin. */
+    public static LocalDateTime zeitpunktMitUhrzeit(Scanner scanner, String frage,
+                                                    LocalDateTime beginn,
+                                                    String fehlerMeldung) {
+        while (true) {
+            String roh = line(scanner, frage, fehlerMeldung);
+            LocalDate datum = beginn == null ? LocalDate.now() : beginn.toLocalDate();
+            LocalTime zeit = parseZeit(roh);
+            Matcher matcher = DATUM_ZEIT.matcher(roh);
+            LocalDateTime zeitpunkt = null;
+            if (zeit != null) {
+                zeitpunkt = datum.atTime(zeit);
+            } else if (matcher.matches() && matcher.group(4) != null) {
+                zeitpunkt = parseDatumZeit(roh, datum, LocalTime.MIDNIGHT);
+            } else if (roh.isEmpty() || roh.equalsIgnoreCase("auto")
+                    || parseDatum(roh, datum) != null) {
+                System.out.println("Für nicht ganztägige Termine ist eine Uhrzeit erforderlich.");
+                continue;
+            }
+            if (zeitpunkt == null) {
+                System.out.println(UNGUELTIGER_ZEITPUNKT);
+                continue;
+            }
+            if (beginn != null && !zeitpunkt.isAfter(beginn)) {
+                System.out.println(ENDE_VOR_BEGINN);
+                continue;
+            }
+            return zeitpunkt;
+        }
+    }
+
     public static LocalDate parseDatum(String eingabe, LocalDate heute) {
         LocalDateTime zeitpunkt = parseDatumZeit(eingabe, heute, LocalTime.MIDNIGHT);
         return zeitpunkt == null ? null : zeitpunkt.toLocalDate();

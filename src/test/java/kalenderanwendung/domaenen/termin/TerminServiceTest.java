@@ -6,6 +6,7 @@ import kalenderanwendung.domaenen.kalender.KalenderEntity;
 import kalenderanwendung.domaenen.kalender.KalenderRepository;
 import kalenderanwendung.domaenen.terminteilnehmerentity.TerminTeilnehmerService;
 import kalenderanwendung.domaenen.user.UserEntity;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -26,11 +27,6 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -112,14 +108,14 @@ class TerminServiceTest {
         ArgumentCaptor<TerminEntity> captor = ArgumentCaptor.forClass(TerminEntity.class);
         verify(terminRepository).save(captor.capture());
         TerminEntity uebergeben = captor.getValue();
-        assertAll(
-                () -> assertEquals(100, gespeichert.getId()),
-                () -> assertSame(kalender, uebergeben.getKalenderEntity()),
-                () -> assertEquals("Neuer Termin", uebergeben.getTitel()),
-                () -> assertEquals("Notiz", uebergeben.getBeschreibung()),
-                () -> assertEquals(Timestamp.valueOf(BEGINN), uebergeben.getAnfang()),
-                () -> assertEquals(Timestamp.valueOf(ENDE), uebergeben.getEnde()),
-                () -> assertTrue(uebergeben.getIstGanztaegig()));
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(100, gespeichert.getId()),
+                () -> Assertions.assertSame(kalender, uebergeben.getKalenderEntity()),
+                () -> Assertions.assertEquals("Neuer Termin", uebergeben.getTitel()),
+                () -> Assertions.assertEquals("Notiz", uebergeben.getBeschreibung()),
+                () -> Assertions.assertEquals(Timestamp.valueOf(BEGINN), uebergeben.getAnfang()),
+                () -> Assertions.assertEquals(Timestamp.valueOf(ENDE), uebergeben.getEnde()),
+                () -> Assertions.assertTrue(uebergeben.getIstGanztaegig()));
     }
 
     @Test
@@ -127,10 +123,10 @@ class TerminServiceTest {
         Termin ohneTitel = new Termin("Razputin", " ", BEGINN, ENDE, "", List.of());
         Termin falscherZeitraum = new Termin("Razputin", "Titel", ENDE, BEGINN, "", List.of());
 
-        assertAll(
-                () -> assertThrows(IllegalArgumentException.class,
+        Assertions.assertAll(
+                () -> Assertions.assertThrows(IllegalArgumentException.class,
                         () -> service.speichereTermin(1, ohneTitel)),
-                () -> assertThrows(IllegalArgumentException.class,
+                () -> Assertions.assertThrows(IllegalArgumentException.class,
                         () -> service.speichereTermin(1, falscherZeitraum)));
         verify(terminRepository, never()).save(any(TerminEntity.class));
     }
@@ -140,7 +136,7 @@ class TerminServiceTest {
         kalender.setIstgeloescht(true);
         when(kalenderRepository.findById(1)).thenReturn(Optional.of(kalender));
 
-        assertThrows(IllegalArgumentException.class,
+        Assertions.assertThrows(IllegalArgumentException.class,
                 () -> service.speichereTermin(1,
                         new Termin("Razputin", "Titel", BEGINN, ENDE, "", List.of())));
         verify(terminRepository, never()).save(any(TerminEntity.class));
@@ -153,14 +149,14 @@ class TerminServiceTest {
 
         service.aendereTermin(10, 100, aenderung());
 
-        assertAll(
-                () -> assertEquals("Neuer Titel", entity.getTitel()),
-                () -> assertEquals("Neue Notiz", entity.getBeschreibung()),
-                () -> assertEquals(Timestamp.valueOf(NEUER_BEGINN), entity.getAnfang()),
-                () -> assertEquals(Timestamp.valueOf(NEUES_ENDE), entity.getEnde()),
-                () -> assertTrue(entity.getIstGanztaegig()),
-                () -> assertSame(kalender, entity.getKalenderEntity()),
-                () -> assertEquals("Razputin", owner.getVorname()));
+        Assertions.assertAll(
+                () -> Assertions.assertEquals("Neuer Titel", entity.getTitel()),
+                () -> Assertions.assertEquals("Neue Notiz", entity.getBeschreibung()),
+                () -> Assertions.assertEquals(Timestamp.valueOf(NEUER_BEGINN), entity.getAnfang()),
+                () -> Assertions.assertEquals(Timestamp.valueOf(NEUES_ENDE), entity.getEnde()),
+                () -> Assertions.assertTrue(entity.getIstGanztaegig()),
+                () -> Assertions.assertSame(kalender, entity.getKalenderEntity()),
+                () -> Assertions.assertEquals("Razputin", owner.getVorname()));
         verify(terminTeilnehmerService).syncTeilnehmer(entity, List.of("Anna"));
         verify(terminRepository).saveAndFlush(entity);
         verify(service, never()).markRollback();
@@ -172,11 +168,11 @@ class TerminServiceTest {
         when(terminRepository.saveAndFlush(entity))
                 .thenThrow(new DataIntegrityViolationException("DB-Fehler"));
 
-        TerminUpdateException exception = assertThrows(TerminUpdateException.class,
+        TerminUpdateException exception = Assertions.assertThrows(TerminUpdateException.class,
                 () -> service.aendereTermin(10, 100, aenderung()));
 
-        assertTrue(exception.getMessage().contains("nicht aktualisiert"));
-        assertTrue(exception.getCause() instanceof DataIntegrityViolationException);
+        Assertions.assertTrue(exception.getMessage().contains("nicht aktualisiert"));
+        Assertions.assertTrue(exception.getCause() instanceof DataIntegrityViolationException);
         verify(service).markRollback();
         verify(entityManager).refresh(entity);
     }
@@ -188,10 +184,10 @@ class TerminServiceTest {
                 .when(terminTeilnehmerService)
                 .syncTeilnehmer(entity, List.of("Anna"));
 
-        TerminUpdateException exception = assertThrows(TerminUpdateException.class,
+        TerminUpdateException exception = Assertions.assertThrows(TerminUpdateException.class,
                 () -> service.aendereTermin(10, 100, aenderung()));
 
-        assertTrue(exception.getCause() instanceof IllegalArgumentException);
+        Assertions.assertTrue(exception.getCause() instanceof IllegalArgumentException);
         verify(service).markRollback();
         verify(entityManager).refresh(entity);
         verify(terminRepository, never()).saveAndFlush(entity);
@@ -202,10 +198,10 @@ class TerminServiceTest {
         stubGefundenerTermin();
         Termin ungueltig = new Termin("Owner", "", BEGINN, ENDE, "", List.of());
 
-        TerminUpdateException exception = assertThrows(TerminUpdateException.class,
+        TerminUpdateException exception = Assertions.assertThrows(TerminUpdateException.class,
                 () -> service.aendereTermin(10, 100, ungueltig));
 
-        assertTrue(exception.getCause() instanceof IllegalArgumentException);
+        Assertions.assertTrue(exception.getCause() instanceof IllegalArgumentException);
         verify(service).markRollback();
         verify(terminRepository, never()).saveAndFlush(entity);
     }
@@ -218,10 +214,10 @@ class TerminServiceTest {
         fremd.setUserEntity(owner);
         when(kalenderRepository.findKalenderByUserId(10)).thenReturn(fremd);
 
-        TerminUpdateException exception = assertThrows(TerminUpdateException.class,
+        TerminUpdateException exception = Assertions.assertThrows(TerminUpdateException.class,
                 () -> service.aendereTermin(10, 100, aenderung()));
 
-        assertTrue(exception.getCause().getMessage().contains("gehört nicht"));
+        Assertions.assertTrue(exception.getCause().getMessage().contains("gehört nicht"));
         verify(terminRepository, never()).saveAndFlush(entity);
     }
 
@@ -233,21 +229,21 @@ class TerminServiceTest {
 
         List<Termin> termine = service.findeTermine(10);
 
-        assertEquals(1, termine.size());
-        assertAll(
-                () -> assertEquals(100, termine.get(0).getId()),
-                () -> assertEquals("Alter Titel", termine.get(0).getTitel()),
-                () -> assertEquals("Razputin", termine.get(0).getTerminOwner()),
-                () -> assertEquals(BEGINN, termine.get(0).getBegin()),
-                () -> assertEquals(ENDE, termine.get(0).getEnd()));
+        Assertions.assertEquals(1, termine.size());
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(100, termine.get(0).getId()),
+                () -> Assertions.assertEquals("Alter Titel", termine.get(0).getTitel()),
+                () -> Assertions.assertEquals("Razputin", termine.get(0).getTerminOwner()),
+                () -> Assertions.assertEquals(BEGINN, termine.get(0).getBegin()),
+                () -> Assertions.assertEquals(ENDE, termine.get(0).getEnd()));
     }
 
     @Test
     void findeTerminMeldetFehlendenTermin() {
         when(terminRepository.findById(404)).thenReturn(Optional.empty());
 
-        IllegalArgumentException exception = assertThrows(
+        IllegalArgumentException exception = Assertions.assertThrows(
                 IllegalArgumentException.class, () -> service.findeTermin(404, 10));
-        assertEquals("Der Termin wurde nicht gefunden.", exception.getMessage());
+        Assertions.assertEquals("Der Termin wurde nicht gefunden.", exception.getMessage());
     }
 }

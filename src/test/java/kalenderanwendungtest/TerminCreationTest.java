@@ -3,6 +3,7 @@ package kalenderanwendungtest;
 import kalenderanwendung.appointment_management.Termin;
 import kalenderanwendung.appointment_management.TerminCreation;
 import kalenderanwendung.appointment_management.TerminEingabe;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,11 +22,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Scanner;
 
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Tests der öffentlichen Eingabeschnittstelle, ohne Spring oder Datenbank. */
 @ResourceLock("SYSTEM_OUT")
@@ -77,46 +73,39 @@ class TerminCreationTest {
     void uebernimmtAlleEingegebenenDaten() {
         Termin termin = erstellen("Besprechung", "n", morgenVormittag(), morgenAbend(), "Raum 2", "Anna, Ben");
 
-        assertAll(
-                () -> assertEquals("Besprechung", termin.getTitel()),
-                () -> assertEquals("owner@example.com", termin.getTerminOwner()),
-                () -> assertEquals(0, termin.getBegin().getMinute()),
-                () -> assertEquals(0, termin.getBegin().getSecond()),
-                () -> assertTrue(termin.getBegin().isAfter(LocalDateTime.now())),
-                () -> assertEquals(TerminEingabe.parseEnde(morgenAbend()), termin.getEnd()),
-                () -> assertEquals("Raum 2", termin.getNotiz()),
-                () -> assertEquals(List.of("Anna", "Ben"), termin.getTeilnehmer()),
-                () -> assertFalse(termin.isGanztaegig()));
+        Assertions.assertAll(
+                () -> Assertions.assertEquals("Besprechung", termin.getTitel()),
+                () -> Assertions.assertEquals("owner@example.com", termin.getTerminOwner()),
+                () -> Assertions.assertEquals(0, termin.getBegin().getMinute()),
+                () -> Assertions.assertEquals(0, termin.getBegin().getSecond()),
+                () -> Assertions.assertTrue(termin.getBegin().isAfter(LocalDateTime.now())),
+                () -> Assertions.assertEquals(TerminEingabe.parseEnde(morgenAbend()), termin.getEnd()),
+                () -> Assertions.assertEquals("Raum 2", termin.getNotiz()),
+                () -> Assertions.assertEquals(List.of("Anna", "Ben"), termin.getTeilnehmer()),
+                () -> Assertions.assertFalse(termin.isGanztaegig()));
     }
 
-    @Test
-    void autoSetztDenBeginnAufDieNaechsteVolleStunde() {
-        Termin termin = erstellen("Titel", "n", "auto", morgenAbend(), "", "");
+    @ParameterizedTest
+    @ValueSource(strings = {"", "   ", "auto", "heute", "morgen", "25.11.26"})
+    void verlangtEineUhrzeitBeimBeginn(String ohneUhrzeit) {
+        Termin termin = erstellen("Titel", "n", ohneUhrzeit,
+                "25.11.26 9", "10", "", "");
 
-        assertAll(
-                () -> assertEquals(0, termin.getBegin().getMinute()),
-                () -> assertTrue(termin.getBegin().isAfter(LocalDateTime.now().minusHours(1))),
-                () -> assertTrue(termin.getBegin().isBefore(LocalDateTime.now().plusHours(2))));
-    }
-
-    @Test
-    void fragtBeiLeeremBeginnErneut() {
-        Termin termin = erstellen("Titel", "n", "", morgenVormittag(), morgenAbend(), "", "");
-
-        assertAll(
-                () -> assertEquals(TerminEingabe.parseEnde(morgenVormittag()), termin.getBegin()),
-                () -> assertTrue(ausgabeText().contains(
-                        "Bitte einen Beginn eingeben (oder 'auto'")));
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 25, 9, 0),
+                        termin.getBegin()),
+                () -> Assertions.assertTrue(ausgabeText().contains(
+                        "Für nicht ganztägige Termine ist eine Uhrzeit erforderlich.")));
     }
 
     @Test
     void akzeptiertFlexibleDatumsUndZeitformate() {
         Termin termin = erstellen("Titel", "n", "25.11.26 9", "26.11.26 10", "", "");
 
-        assertAll(
-                () -> assertEquals(LocalDateTime.of(2026, 11, 25, 9, 0),
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 25, 9, 0),
                         termin.getBegin()),
-                () -> assertEquals(LocalDateTime.of(2026, 11, 26, 10, 0),
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 26, 10, 0),
                         termin.getEnd()));
     }
 
@@ -124,10 +113,10 @@ class TerminCreationTest {
     void reineUhrzeitBeimEndeBeziehtSichAufDenBeginnTag() {
         Termin termin = erstellen("Titel", "n", "25.11.26 15", "16", "", "");
 
-        assertAll(
-                () -> assertEquals(LocalDateTime.of(2026, 11, 25, 15, 0),
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 25, 15, 0),
                         termin.getBegin()),
-                () -> assertEquals(LocalDateTime.of(2026, 11, 25, 16, 0),
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 25, 16, 0),
                         termin.getEnd()));
     }
 
@@ -136,9 +125,9 @@ class TerminCreationTest {
         LocalDate heute = LocalDate.now();
         Termin termin = erstellen("Titel", "n", "9", "10", "", "");
 
-        assertAll(
-                () -> assertEquals(heute.atTime(9, 0), termin.getBegin()),
-                () -> assertEquals(heute.atTime(10, 0), termin.getEnd()));
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(heute.atTime(9, 0), termin.getBegin()),
+                () -> Assertions.assertEquals(heute.atTime(10, 0), termin.getEnd()));
     }
 
     @Test
@@ -146,40 +135,46 @@ class TerminCreationTest {
         Termin termin = erstellen("Titel", "n",
                 "25.11.26 9:5:7", "25.11.26 10:5:7", "", "");
 
-        assertAll(
-                () -> assertEquals(LocalDateTime.of(2026, 11, 25, 9, 5, 7),
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 25, 9, 5, 7),
                         termin.getBegin()),
-                () -> assertEquals(LocalDateTime.of(2026, 11, 25, 10, 5, 7),
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 25, 10, 5, 7),
                         termin.getEnd()));
     }
 
-    @Test
-    void datumOhneUhrzeitBeimEndeErgibt2359() {
-        Termin termin = erstellen("Titel", "n", "25.11.26 9", "26.11.26", "", "");
+    @ParameterizedTest
+    @ValueSource(strings = {"", "   ", "auto", "heute", "morgen", "26.11.26"})
+    void verlangtEineUhrzeitBeimEnde(String ohneUhrzeit) {
+        Termin termin = erstellen("Titel", "n", "25.11.26 9",
+                ohneUhrzeit, "26.11.26 10", "", "");
 
-        assertEquals(LocalDateTime.of(2026, 11, 26, 23, 59), termin.getEnd());
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 26, 10, 0),
+                        termin.getEnd()),
+                () -> Assertions.assertTrue(ausgabeText().contains(
+                        "Für nicht ganztägige Termine ist eine Uhrzeit erforderlich.")));
     }
 
     @Test
     void fragtBeiUngueltigerReinerUhrzeitBeimBeginnErneut() {
         Termin termin = erstellen("Titel", "n", "24",
-                "25.11.26 9", "26.11.26", "", "");
+                "25.11.26 9", "26.11.26 10", "", "");
 
-        assertAll(
-                () -> assertEquals(LocalDateTime.of(2026, 11, 25, 9, 0),
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 25, 9, 0),
                         termin.getBegin()),
-                () -> assertTrue(ausgabeText().contains("Ungültiger Zeitpunkt.")));
+                () -> Assertions.assertTrue(ausgabeText().contains("Ungültiger Zeitpunkt.")));
     }
 
     @Test
     void fragtBeiUngueltigemDatumMitUhrzeitBeimBeginnErneut() {
         Termin termin = erstellen("Titel", "n", "31.04.26 10:00",
-                "25.11.26 9", "26.11.26", "", "");
+                "25.11.26 9", "26.11.26 10", "", "");
 
-        assertAll(
-                () -> assertEquals(LocalDateTime.of(2026, 11, 25, 9, 0),
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 25, 9, 0),
                         termin.getBegin()),
-                () -> assertTrue(ausgabeText().contains("Ungültiger Zeitpunkt.")));
+                () -> Assertions.assertTrue(ausgabeText().contains("Ungültiger Zeitpunkt.")));
     }
 
     @Test
@@ -187,10 +182,10 @@ class TerminCreationTest {
         Termin termin = erstellen("Titel", "n", "25.11.26 10",
                 "10", "25.11.26 11", "", "");
 
-        assertAll(
-                () -> assertEquals(LocalDateTime.of(2026, 11, 25, 11, 0),
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 25, 11, 0),
                         termin.getEnd()),
-                () -> assertTrue(ausgabeText().contains(
+                () -> Assertions.assertTrue(ausgabeText().contains(
                         "Das Ende muss nach dem Beginn liegen.")));
     }
 
@@ -199,19 +194,10 @@ class TerminCreationTest {
         Termin termin = erstellen("Titel", "n", "25.11.26 9",
                 "9:60", "10", "", "");
 
-        assertAll(
-                () -> assertEquals(LocalDateTime.of(2026, 11, 25, 10, 0),
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 25, 10, 0),
                         termin.getEnd()),
-                () -> assertTrue(ausgabeText().contains("Ungültiger Zeitpunkt.")));
-    }
-
-    @Test
-    void expliziterBeginnMitHeuteNutztDieNaechsteVolleStunde() {
-        Termin termin = erstellen("Titel", "n", "heute", "Morgen", "", "");
-
-        assertAll(
-                () -> assertEquals(LocalDate.now(), termin.getBegin().toLocalDate()),
-                () -> assertEquals(0, termin.getBegin().getMinute()));
+                () -> Assertions.assertTrue(ausgabeText().contains("Ungültiger Zeitpunkt.")));
     }
 
     @ParameterizedTest
@@ -220,8 +206,8 @@ class TerminCreationTest {
     @ValueSource(strings = {" ", "\t", "\n", "\u2003"})
     void lehntFehlendenOderLeerenBesitzerVorDerEingabeAb(String owner) {
         try (Scanner scanner = new Scanner("unverbrauchte Eingabe\n")) {
-            assertThrows(IllegalArgumentException.class, () -> creation.create(scanner, owner));
-            assertEquals("unverbrauchte Eingabe", scanner.nextLine());
+            Assertions.assertThrows(IllegalArgumentException.class, () -> creation.create(scanner, owner));
+            Assertions.assertEquals("unverbrauchte Eingabe", scanner.nextLine());
         }
     }
 
@@ -229,18 +215,18 @@ class TerminCreationTest {
     @ValueSource(strings = {"", "   ", "\t", "\u2003"})
     void fragtNachLeeremTitelErneut(String ungueltig) {
         Termin termin = erstellen(ungueltig, "Gültiger Titel", "n", morgenVormittag(), morgenAbend(), "", "");
-        assertEquals("Gültiger Titel", termin.getTitel());
-        assertTrue(ausgabeText().contains("Die Eingabe darf nicht leer sein."));
+        Assertions.assertEquals("Gültiger Titel", termin.getTitel());
+        Assertions.assertTrue(ausgabeText().contains("Die Eingabe darf nicht leer sein."));
     }
 
     @Test
     void entferntAeusserenWhitespaceUndErhaeltInnereLeerzeichen() {
         Termin termin = erstellen("\u2003 Team  Meeting \t", "n", morgenVormittag(), morgenAbend(),
                 "  Notiz  mit Abstand  ", "  Anna , Ben  ");
-        assertAll(
-                () -> assertEquals("Team  Meeting", termin.getTitel()),
-                () -> assertEquals("Notiz  mit Abstand", termin.getNotiz()),
-                () -> assertEquals(List.of("Anna", "Ben"), termin.getTeilnehmer()));
+        Assertions.assertAll(
+                () -> Assertions.assertEquals("Team  Meeting", termin.getTitel()),
+                () -> Assertions.assertEquals("Notiz  mit Abstand", termin.getNotiz()),
+                () -> Assertions.assertEquals(List.of("Anna", "Ben"), termin.getTeilnehmer()));
     }
 
     @ParameterizedTest
@@ -253,16 +239,20 @@ class TerminCreationTest {
     })
     void fragtNachUngueltigemEndeErneut(String ungueltig) {
         Termin termin = erstellen("Titel", "n", morgenVormittag(), ungueltig, morgenAbend(), "", "");
-        assertAll(
-                () -> assertEquals(TerminEingabe.parseEnde(morgenAbend()), termin.getEnd()),
-                () -> assertTrue(ausgabeText().contains("Ungültiger Zeitpunkt.")));
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(TerminEingabe.parseEnde(morgenAbend()), termin.getEnd()),
+                () -> Assertions.assertTrue(ausgabeText().contains("Ungültiger Zeitpunkt.")));
     }
 
     @Test
-    void akzeptiertMorgenAlsEndeNurBeiExpliziterEingabe() {
-        Termin termin = erstellen("Titel", "n", morgenVormittag(), "Morgen", "", "");
+    void akzeptiertExpliziteMitternacht() {
+        Termin termin = erstellen("Titel", "n", "25.11.26 00:00", "01:00", "", "");
 
-        assertEquals(LocalDate.now().plusDays(1).atTime(23, 59), termin.getEnd());
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 25, 0, 0),
+                        termin.getBegin()),
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 25, 1, 0),
+                        termin.getEnd()));
     }
 
     @Test
@@ -270,48 +260,48 @@ class TerminCreationTest {
         String gestern = TerminEingabe.FORMAT.format(LocalDate.now().minusDays(1).atTime(10, 0));
         Termin termin = erstellen("Titel", "n", morgenVormittag(), gestern, morgenAbend(), "", "");
 
-        assertAll(
-                () -> assertEquals(TerminEingabe.parseEnde(morgenAbend()), termin.getEnd()),
-                () -> assertTrue(ausgabeText().contains("Das Ende muss nach dem Beginn liegen.")));
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(TerminEingabe.parseEnde(morgenAbend()), termin.getEnd()),
+                () -> Assertions.assertTrue(ausgabeText().contains("Das Ende muss nach dem Beginn liegen.")));
     }
 
     @Test
     void ganztägigSetztBeginn0000UndEnde2359() {
         Termin termin = erstellen("Titel", "j", morgenVormittag(), "Heute", "", "");
 
-        assertAll(
-                () -> assertTrue(termin.isGanztaegig()),
-                () -> assertEquals(LocalDate.now().atStartOfDay(), termin.getBegin()),
-                () -> assertEquals(LocalDate.now().atTime(23, 59), termin.getEnd()));
+        Assertions.assertAll(
+                () -> Assertions.assertTrue(termin.isGanztaegig()),
+                () -> Assertions.assertEquals(LocalDate.now().atStartOfDay(), termin.getBegin()),
+                () -> Assertions.assertEquals(LocalDate.now().atTime(23, 59), termin.getEnd()));
     }
 
     @Test
     void ganztägigUebernimmtBeiLeeremDatumDenBeginn() {
-        Termin termin = erstellen("Titel", "j", "13.11.2026 10:00", "", "", "");
+        Termin termin = erstellen("Titel", "j", "13.11.2026", "", "", "");
 
-        assertAll(
-                () -> assertTrue(termin.isGanztaegig()),
-                () -> assertEquals(LocalDateTime.of(2026, 11, 13, 0, 0), termin.getBegin()),
-                () -> assertEquals(LocalDateTime.of(2026, 11, 13, 23, 59), termin.getEnd()));
+        Assertions.assertAll(
+                () -> Assertions.assertTrue(termin.isGanztaegig()),
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 13, 0, 0), termin.getBegin()),
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 13, 23, 59), termin.getEnd()));
     }
 
     @Test
     void fragtNachUngueltigerGanztägigAntwortErneut() {
         Termin termin = erstellen("Titel", "vielleicht", "j", morgenVormittag(), "Morgen", "", "");
 
-        assertAll(
-                () -> assertTrue(termin.isGanztaegig()),
-                () -> assertTrue(ausgabeText().contains("Bitte 'j' oder 'n' eingeben.")));
+        Assertions.assertAll(
+                () -> Assertions.assertTrue(termin.isGanztaegig()),
+                () -> Assertions.assertTrue(ausgabeText().contains("Bitte 'j' oder 'n' eingeben.")));
     }
 
     @Test
     void fragtNachUngueltigemGanztägigDatumErneut() {
         Termin termin = erstellen("Titel", "j", morgenVormittag(), "ungueltig", "Morgen", "", "");
 
-        assertAll(
-                () -> assertTrue(termin.isGanztaegig()),
-                () -> assertEquals(LocalDate.now().plusDays(1).atStartOfDay(), termin.getBegin()),
-                () -> assertTrue(ausgabeText().contains("Ungültiges Datum.")));
+        Assertions.assertAll(
+                () -> Assertions.assertTrue(termin.isGanztaegig()),
+                () -> Assertions.assertEquals(LocalDate.now().plusDays(1).atStartOfDay(), termin.getBegin()),
+                () -> Assertions.assertTrue(ausgabeText().contains("Ungültiges Datum.")));
     }
 
     @ParameterizedTest
@@ -322,8 +312,8 @@ class TerminCreationTest {
                 : String.join("\n",
                         java.util.Arrays.copyOf(vollstaendig, vorhandeneZeilen)) + "\n";
         try (Scanner scanner = new Scanner(input)) {
-            assertThrows(IllegalStateException.class, () -> creation.create(scanner, "Besitzer"));
-            assertFalse(ausgabeText().contains("Terminobjekt wird erstellt:"));
+            Assertions.assertThrows(IllegalStateException.class, () -> creation.create(scanner, "Besitzer"));
+            Assertions.assertFalse(ausgabeText().contains("Terminobjekt wird erstellt:"));
         }
     }
 
@@ -332,7 +322,7 @@ class TerminCreationTest {
         try (Scanner scanner = new Scanner(
                 eingabe("Titel", "n", morgenVormittag(), morgenAbend(), "", "", "MENUE"))) {
             creation.create(scanner, "Besitzer");
-            assertEquals("MENUE", scanner.nextLine());
+            Assertions.assertEquals("MENUE", scanner.nextLine());
         }
     }
 
@@ -343,13 +333,13 @@ class TerminCreationTest {
         try (Scanner scanner = new Scanner(input)) {
             Termin erster = creation.create(scanner, "Owner 1");
             Termin zweiter = creation.create(scanner, "Owner 2");
-            assertAll(
-                    () -> assertEquals("Erster", erster.getTitel()),
-                    () -> assertFalse(erster.isGanztaegig()),
-                    () -> assertEquals("Zweiter", zweiter.getTitel()),
-                    () -> assertTrue(zweiter.isGanztaegig()),
-                    () -> assertEquals(List.of("Anna"), erster.getTeilnehmer()),
-                    () -> assertEquals(List.of("Ben"), zweiter.getTeilnehmer()));
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals("Erster", erster.getTitel()),
+                    () -> Assertions.assertFalse(erster.isGanztaegig()),
+                    () -> Assertions.assertEquals("Zweiter", zweiter.getTitel()),
+                    () -> Assertions.assertTrue(zweiter.isGanztaegig()),
+                    () -> Assertions.assertEquals(List.of("Anna"), erster.getTeilnehmer()),
+                    () -> Assertions.assertEquals(List.of("Ben"), zweiter.getTeilnehmer()));
         }
     }
 }

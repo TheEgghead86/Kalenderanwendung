@@ -3,6 +3,7 @@ package kalenderanwendungtest;
 import kalenderanwendung.appointment_management.Termin;
 import kalenderanwendung.appointment_management.TerminAenderung;
 import kalenderanwendung.appointment_management.TerminEingabe;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,11 +21,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Scanner;
 
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Tests der Eingabe für das Ändern eines Termins, ohne Spring oder Datenbank. */
 @ResourceLock("SYSTEM_OUT")
@@ -75,36 +71,36 @@ class TerminAenderungTest {
     @Test
     void leereEingabenBehaltenDieUebrigenAltenWerte() {
         Termin ergebnis = aendern("", "n", "12.11.2026 10:00", "", "", "");
-        assertAll(
-                () -> assertEquals("owner@example.com", ergebnis.getTerminOwner()),
-                () -> assertEquals(42, ergebnis.getId()),
-                () -> assertEquals("Alter Titel", ergebnis.getTitel()),
-                () -> assertEquals(BEGINN, ergebnis.getBegin()),
-                () -> assertEquals(ENDE, ergebnis.getEnd()),
-                () -> assertEquals(LocalDate.of(2026, 11, 12), ergebnis.getDate()),
-                () -> assertEquals("Alte Notiz", ergebnis.getNotiz()),
-                () -> assertEquals(List.of("Anna"), ergebnis.getTeilnehmer()),
-                () -> assertFalse(ergebnis.isGanztaegig()));
+        Assertions.assertAll(
+                () -> Assertions.assertEquals("owner@example.com", ergebnis.getTerminOwner()),
+                () -> Assertions.assertEquals(42, ergebnis.getId()),
+                () -> Assertions.assertEquals("Alter Titel", ergebnis.getTitel()),
+                () -> Assertions.assertEquals(BEGINN, ergebnis.getBegin()),
+                () -> Assertions.assertEquals(ENDE, ergebnis.getEnd()),
+                () -> Assertions.assertEquals(LocalDate.of(2026, 11, 12), ergebnis.getDate()),
+                () -> Assertions.assertEquals("Alte Notiz", ergebnis.getNotiz()),
+                () -> Assertions.assertEquals(List.of("Anna"), ergebnis.getTeilnehmer()),
+                () -> Assertions.assertFalse(ergebnis.isGanztaegig()));
     }
 
     @Test
     void uebernimmtAlleNeuenWerteAusserDemOwner() {
         Termin ergebnis = aendern("Neuer Titel", "n", "13.11.2026 12:00",
                 "13.11.2026 13:00", "Neue Notiz", "Ben, Cem");
-        assertAll(
-                () -> assertEquals("owner@example.com", ergebnis.getTerminOwner()),
-                () -> assertEquals("Neuer Titel", ergebnis.getTitel()),
-                () -> assertEquals(LocalDateTime.of(2026, 11, 13, 12, 0), ergebnis.getBegin()),
-                () -> assertEquals(LocalDateTime.of(2026, 11, 13, 13, 0), ergebnis.getEnd()),
-                () -> assertEquals(LocalDate.of(2026, 11, 13), ergebnis.getDate()),
-                () -> assertEquals("Neue Notiz", ergebnis.getNotiz()),
-                () -> assertEquals(List.of("Ben", "Cem"), ergebnis.getTeilnehmer()));
+        Assertions.assertAll(
+                () -> Assertions.assertEquals("owner@example.com", ergebnis.getTerminOwner()),
+                () -> Assertions.assertEquals("Neuer Titel", ergebnis.getTitel()),
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 13, 12, 0), ergebnis.getBegin()),
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 13, 13, 0), ergebnis.getEnd()),
+                () -> Assertions.assertEquals(LocalDate.of(2026, 11, 13), ergebnis.getDate()),
+                () -> Assertions.assertEquals("Neue Notiz", ergebnis.getNotiz()),
+                () -> Assertions.assertEquals(List.of("Ben", "Cem"), ergebnis.getTeilnehmer()));
     }
 
     @Test
     void zeigtDenOwnerAlsUnveraenderlichAn() {
         aendern("", "n", "12.11.2026 10:00", "", "", "");
-        assertTrue(ausgabeText().contains(
+        Assertions.assertTrue(ausgabeText().contains(
                 "Termin-Owner (unveränderlich): owner@example.com"));
     }
 
@@ -112,9 +108,9 @@ class TerminAenderungTest {
     void fragtBeiEndeVorOderGleichBeginnErneut() {
         Termin ergebnis = aendern("", "n", "12.11.2026 10:00", "12.11.2026 09:00",
                 "12.11.2026 10:00", "12.11.2026 11:00", "", "");
-        assertAll(
-                () -> assertEquals(ENDE, ergebnis.getEnd()),
-                () -> assertTrue(ausgabeText().contains(
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(ENDE, ergebnis.getEnd()),
+                () -> Assertions.assertTrue(ausgabeText().contains(
                         "Das Ende muss nach dem Beginn liegen.")));
     }
 
@@ -122,10 +118,10 @@ class TerminAenderungTest {
     void autoSetztDenBeginnAufDieNaechsteVolleStunde() {
         Termin ergebnis = aendern("", "n", "auto", "Morgen", "", "");
 
-        assertAll(
-                () -> assertEquals(0, ergebnis.getBegin().getMinute()),
-                () -> assertTrue(ergebnis.getBegin().isAfter(LocalDateTime.now())),
-                () -> assertEquals(LocalDate.now().plusDays(1).atTime(23, 59),
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(0, ergebnis.getBegin().getMinute()),
+                () -> Assertions.assertTrue(ergebnis.getBegin().isAfter(LocalDateTime.now())),
+                () -> Assertions.assertEquals(LocalDate.now().plusDays(1).atTime(23, 59),
                         ergebnis.getEnd()));
     }
 
@@ -133,24 +129,24 @@ class TerminAenderungTest {
     void leererBeginnBehaeltDenAltenWert() {
         Termin ergebnis = aendern("", "n", "", "Morgen", "", "");
 
-        assertEquals(BEGINN, ergebnis.getBegin());
+        Assertions.assertEquals(BEGINN, ergebnis.getBegin());
     }
 
     @Test
     void ganztägigSetztBeginn0000UndEnde2359() {
         Termin ergebnis = aendern("", "j", "", "Heute", "", "");
 
-        assertAll(
-                () -> assertTrue(ergebnis.isGanztaegig()),
-                () -> assertEquals(LocalDate.now().atStartOfDay(), ergebnis.getBegin()),
-                () -> assertEquals(LocalDate.now().atTime(23, 59), ergebnis.getEnd()));
+        Assertions.assertAll(
+                () -> Assertions.assertTrue(ergebnis.isGanztaegig()),
+                () -> Assertions.assertEquals(LocalDate.now().atStartOfDay(), ergebnis.getBegin()),
+                () -> Assertions.assertEquals(LocalDate.now().atTime(23, 59), ergebnis.getEnd()));
     }
 
     @Test
     void akzeptiertMorgenAlsEndeBeiNormalemTermin() {
         Termin ergebnis = aendern("", "n", "", "Morgen", "", "");
 
-        assertEquals(LocalDate.now().plusDays(1).atTime(23, 59), ergebnis.getEnd());
+        Assertions.assertEquals(LocalDate.now().plusDays(1).atTime(23, 59), ergebnis.getEnd());
     }
 
     @ParameterizedTest
@@ -161,7 +157,7 @@ class TerminAenderungTest {
                 : String.join("\n",
                         java.util.Arrays.copyOf(vollstaendig, vorhandeneZeilen)) + "\n";
         try (Scanner scanner = new Scanner(input)) {
-            assertThrows(IllegalStateException.class,
+            Assertions.assertThrows(IllegalStateException.class,
                     () -> aenderung.aendere(scanner, aktuellerTermin()));
         }
     }
@@ -171,17 +167,17 @@ class TerminAenderungTest {
         String input = String.join("\n", "", "n", "", "Morgen", "", "", "MENUE") + "\n";
         try (Scanner scanner = new Scanner(input)) {
             aenderung.aendere(scanner, aktuellerTermin());
-            assertEquals("MENUE", scanner.nextLine());
+            Assertions.assertEquals("MENUE", scanner.nextLine());
         }
     }
 
     @Test
     void naechsteVolleStundeRundetImmerAuf() {
-        assertAll(
-                () -> assertEquals(LocalDateTime.of(2026, 11, 22, 11, 0),
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 22, 11, 0),
                         TerminEingabe.naechsteVolleStunde(
                                 LocalDateTime.of(2026, 11, 22, 10, 15))),
-                () -> assertEquals(LocalDateTime.of(2026, 11, 22, 11, 0),
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 22, 11, 0),
                         TerminEingabe.naechsteVolleStunde(
                                 LocalDateTime.of(2026, 11, 22, 10, 0))));
     }
@@ -202,7 +198,7 @@ class TerminAenderungTest {
     })
     void parseBeginnAkzeptiertFlexibleDatumsUndZeitformate(String eingabe,
                                                            String erwartet) {
-        assertEquals(LocalDateTime.parse(erwartet),
+        Assertions.assertEquals(LocalDateTime.parse(erwartet),
                 TerminEingabe.parseBeginn(eingabe,
                         LocalDateTime.of(2026, 11, 22, 10, 15)));
     }
@@ -216,7 +212,7 @@ class TerminAenderungTest {
             "9:5:7, 2026-11-22T09:05:07"
     })
     void parseBeginnAkzeptiertReineUhrzeiten(String eingabe, String erwartet) {
-        assertEquals(LocalDateTime.parse(erwartet),
+        Assertions.assertEquals(LocalDateTime.parse(erwartet),
                 TerminEingabe.parseBeginn(eingabe,
                         LocalDateTime.of(2026, 11, 22, 10, 15)));
     }
@@ -225,7 +221,7 @@ class TerminAenderungTest {
     void reineUhrzeitBeimEndeBeziehtSichAufDenBeginnTag() {
         Termin ergebnis = aendern("", "n", "12.11.2026 10:00", "11", "", "");
 
-        assertEquals(LocalDateTime.of(2026, 11, 12, 11, 0), ergebnis.getEnd());
+        Assertions.assertEquals(LocalDateTime.of(2026, 11, 12, 11, 0), ergebnis.getEnd());
     }
 
     @Test
@@ -233,9 +229,9 @@ class TerminAenderungTest {
         LocalDate heute = LocalDate.now();
         Termin ergebnis = aendern("", "n", "9", "10", "", "");
 
-        assertAll(
-                () -> assertEquals(heute.atTime(9, 0), ergebnis.getBegin()),
-                () -> assertEquals(heute.atTime(10, 0), ergebnis.getEnd()));
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(heute.atTime(9, 0), ergebnis.getBegin()),
+                () -> Assertions.assertEquals(heute.atTime(10, 0), ergebnis.getEnd()));
     }
 
     @Test
@@ -243,10 +239,10 @@ class TerminAenderungTest {
         Termin ergebnis = aendern("", "n",
                 "13.11.26 9:5:7", "13.11.26 10:5:7", "", "");
 
-        assertAll(
-                () -> assertEquals(LocalDateTime.of(2026, 11, 13, 9, 5, 7),
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 13, 9, 5, 7),
                         ergebnis.getBegin()),
-                () -> assertEquals(LocalDateTime.of(2026, 11, 13, 10, 5, 7),
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 13, 10, 5, 7),
                         ergebnis.getEnd()));
     }
 
@@ -254,10 +250,10 @@ class TerminAenderungTest {
     void datumOhneUhrzeitBeimBeginnErgibt0000() {
         Termin ergebnis = aendern("", "n", "13.11.26", "14", "", "");
 
-        assertAll(
-                () -> assertEquals(LocalDateTime.of(2026, 11, 13, 0, 0),
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 13, 0, 0),
                         ergebnis.getBegin()),
-                () -> assertEquals(LocalDateTime.of(2026, 11, 13, 14, 0),
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 13, 14, 0),
                         ergebnis.getEnd()));
     }
 
@@ -266,7 +262,7 @@ class TerminAenderungTest {
         Termin ergebnis = aendern("", "n", "12.11.2026 10:00",
                 "13.11.26", "", "");
 
-        assertEquals(LocalDateTime.of(2026, 11, 13, 23, 59), ergebnis.getEnd());
+        Assertions.assertEquals(LocalDateTime.of(2026, 11, 13, 23, 59), ergebnis.getEnd());
     }
 
     @Test
@@ -274,12 +270,12 @@ class TerminAenderungTest {
         Termin ergebnis = aendern("", "n", "24",
                 "12.11.2026 10:00", "11", "", "");
 
-        assertAll(
-                () -> assertEquals(LocalDateTime.of(2026, 11, 12, 10, 0),
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 12, 10, 0),
                         ergebnis.getBegin()),
-                () -> assertEquals(LocalDateTime.of(2026, 11, 12, 11, 0),
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 12, 11, 0),
                         ergebnis.getEnd()),
-                () -> assertTrue(ausgabeText().contains("Ungültiger Zeitpunkt.")));
+                () -> Assertions.assertTrue(ausgabeText().contains("Ungültiger Zeitpunkt.")));
     }
 
     @Test
@@ -287,10 +283,10 @@ class TerminAenderungTest {
         Termin ergebnis = aendern("", "n", "31.04.26 10:00",
                 "12.11.2026 10:00", "11", "", "");
 
-        assertAll(
-                () -> assertEquals(LocalDateTime.of(2026, 11, 12, 10, 0),
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 12, 10, 0),
                         ergebnis.getBegin()),
-                () -> assertTrue(ausgabeText().contains("Ungültiger Zeitpunkt.")));
+                () -> Assertions.assertTrue(ausgabeText().contains("Ungültiger Zeitpunkt.")));
     }
 
     @Test
@@ -298,16 +294,16 @@ class TerminAenderungTest {
         Termin ergebnis = aendern("", "n", "12.11.2026 10:00",
                 "10", "11", "", "");
 
-        assertAll(
-                () -> assertEquals(LocalDateTime.of(2026, 11, 12, 11, 0),
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 12, 11, 0),
                         ergebnis.getEnd()),
-                () -> assertTrue(ausgabeText().contains(
+                () -> Assertions.assertTrue(ausgabeText().contains(
                         "Das Ende muss nach dem Beginn liegen.")));
     }
 
     @Test
     void datumOhneUhrzeitWirdBeimEndeAuf2359Gesetzt() {
-        assertEquals(LocalDateTime.of(2026, 11, 26, 23, 59),
+        Assertions.assertEquals(LocalDateTime.of(2026, 11, 26, 23, 59),
                 TerminEingabe.parseEnde("26.11.26",
                         LocalDate.of(2026, 11, 22)));
     }
@@ -315,10 +311,10 @@ class TerminAenderungTest {
     @Test
     void parseEndeErkenntHeuteUndMorgenUnabhaengigVonDerGrossschreibung() {
         LocalDate heute = LocalDate.of(2026, 11, 22);
-        assertAll(
-                () -> assertEquals(heute.atTime(23, 59),
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(heute.atTime(23, 59),
                         TerminEingabe.parseEnde("HeUTE", heute)),
-                () -> assertEquals(heute.plusDays(1).atTime(23, 59),
+                () -> Assertions.assertEquals(heute.plusDays(1).atTime(23, 59),
                         TerminEingabe.parseEnde("morgen", heute)));
     }
 }
