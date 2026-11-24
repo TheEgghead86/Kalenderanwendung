@@ -1,7 +1,9 @@
 package kalenderanwendung.ui;
+import kalenderanwendung.appointment_management.Termin;
 import kalenderanwendung.domaenen.user.UserRepository;
 import org.springframework.stereotype.Component;
 import kalenderanwendung.domaenen.user.UserEntity;
+import java.util.List;
 import java.util.Scanner;
 
 @Component
@@ -49,6 +51,33 @@ public class UserInterface {
         System.out.println("2. Termin löschen");
 
         System.out.println("3. Termin anpassen");
+    }
+
+    public void zeigeTermine(List<Termin> termine) {
+        if (termine == null || termine.isEmpty()) {
+            System.out.println("Keine Termine vorhanden.");
+            return;
+        }
+        for (Termin termin : termine) {
+            System.out.println(beschreibe(termin));
+        }
+    }
+
+    public void zeigeTermin(Termin termin) {
+        if (termin == null) {
+            System.out.println("Kein Termin gefunden.");
+            return;
+        }
+        System.out.println(beschreibe(termin));
+    }
+
+    private String beschreibe(Termin termin) {
+        return "ID: " + termin.getId()
+                + " | Titel: " + termin.getTitel()
+                + " | " + (termin.isGanztaegig()
+                        ? "ganztägig am " + termin.getBegin().toLocalDate()
+                        : "Beginn: " + termin.getBegin() + " | Ende: " + termin.getEnd())
+                + " | Owner: " + termin.getTerminOwner();
     }
 
     public UserEntity benutzerAnmelden(Scanner scanner) {

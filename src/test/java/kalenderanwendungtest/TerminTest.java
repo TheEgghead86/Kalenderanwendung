@@ -233,4 +233,26 @@ class TerminTest {
         assertEquals("Beschreibung", zweiter.getNotiz());
         assertEquals(BEGINN.toLocalDate(), zweiter.getDate());
     }
+
+    @Test
+    void setBeginSetztDasDatumNeuUndLaesstDenOwnerUnveraendert() {
+        Termin t = termin();
+        LocalDateTime neuerBeginn = LocalDateTime.of(2027, 3, 4, 8, 30);
+        t.setBegin(neuerBeginn);
+        assertAll(
+                () -> assertEquals(neuerBeginn, t.getBegin()),
+                () -> assertEquals(LocalDate.of(2027, 3, 4), t.getDate()),
+                () -> assertEquals("Besitzer", t.getTerminOwner()));
+    }
+
+    @Test
+    void setEndUndSetTeilnehmerUebernimmtNeueWerte() {
+        Termin t = termin();
+        LocalDateTime neuesEnde = LocalDateTime.of(2027, 3, 4, 9, 30);
+        t.setEnd(neuesEnde);
+        t.setTeilnehmer(List.of("Ben", "Cem"));
+        assertAll(
+                () -> assertEquals(neuesEnde, t.getEnd()),
+                () -> assertEquals(List.of("Ben", "Cem"), t.getTeilnehmer()));
+    }
 }

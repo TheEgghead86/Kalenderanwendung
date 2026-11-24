@@ -1,7 +1,9 @@
 package kalenderanwendung.controller;
 
 import kalenderanwendung.appointment_management.Termin;
+import kalenderanwendung.appointment_management.TerminAenderung;
 import kalenderanwendung.appointment_management.TerminCreation;
+import kalenderanwendung.domaenen.termin.TerminUpdateException;
 import kalenderanwendung.ui.UserInterface;
 import kalenderanwendung.domaenen.user.UserService;
 import org.springframework.stereotype.Component;
@@ -9,6 +11,7 @@ import kalenderanwendung.domaenen.termin.TerminService;
 import kalenderanwendung.domaenen.kalender.KalenderRepository;
 import kalenderanwendung.domaenen.user.UserEntity;
 import kalenderanwendung.domaenen.kalender.KalenderEntity;
+import java.util.List;
 import java.util.Scanner;
 
 @Component
@@ -92,7 +95,39 @@ public class CliController {
                                 }
                             }
                             case "2" -> System.out.println("Schnittstelle zu UC2");
-                            case "3" -> System.out.println("Schnittstelle zu UC3");
+                            case "3" -> {
+                                try {
+                                    List<Termin> termine = terminService
+                                            .findeTermine(angemeldeterBenutzer.getId());
+                                    userInterface.zeigeTermine(termine);
+
+                                    System.out.print("Termin-ID zum Ändern: ");
+                                    if (!scanner.hasNextLine()) {
+                                        throw new IllegalStateException(
+                                                "Eingabe beendet.");
+                                    }
+                                    Integer terminId = Integer.valueOf(
+                                            scanner.nextLine().strip());
+
+                                    Termin aktuell = terminService.findeTermin(
+                                            terminId, angemeldeterBenutzer.getId());
+                                    userInterface.zeigeTermin(aktuell);
+
+                                    Termin geaendert = new TerminAenderung()
+                                            .aendere(scanner, aktuell);
+                                    terminService.aendereTermin(
+                                            angemeldeterBenutzer.getId(),
+                                            terminId, geaendert);
+                                    System.out.println(
+                                            "Termin wurde erfolgreich aktualisiert.");
+                                } catch (IllegalArgumentException
+                                         | IllegalStateException
+                                         | TerminUpdateException e) {
+                                    System.out.println(
+                                            "Termin konnte nicht aktualisiert werden: "
+                                                    + e.getMessage());
+                                }
+                            }
                             default -> System.out.println("Unegueltige Eingabe");
                         }
                     }

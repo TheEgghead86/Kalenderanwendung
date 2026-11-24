@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public class Termin{
+    private Integer id;
     private String titel;
     private String dateUnformat;
     private LocalDate date;
@@ -11,6 +12,7 @@ public class Termin{
     private String terminOwner;
     private LocalDateTime begin;
     private LocalDateTime end;
+    private boolean ganztaegig = false;
     private List<?> teilnehmer = List.of();
 
     public Termin(String titel, String dateUnformat, String notiz) {
@@ -38,6 +40,14 @@ public class Termin{
         this.teilnehmer = List.copyOf(es);
     }
 
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
     public String getTerminOwner() {
         return terminOwner;
     }
@@ -60,6 +70,27 @@ public class Termin{
 
     public void setNotiz(String notiz) {
         this.notiz = notiz;
+    }
+
+    public void setBegin(LocalDateTime begin) {
+        this.begin = begin;
+        this.date = begin == null ? null : begin.toLocalDate();
+    }
+
+    public void setEnd(LocalDateTime end) {
+        this.end = end;
+    }
+
+    public boolean isGanztaegig() {
+        return ganztaegig;
+    }
+
+    public void setGanztaegig(boolean ganztaegig) {
+        this.ganztaegig = ganztaegig;
+    }
+
+    public <E> void setTeilnehmer(List<E> teilnehmer) {
+        this.teilnehmer = List.copyOf(teilnehmer);
     }
 
     public String getTitel() {
