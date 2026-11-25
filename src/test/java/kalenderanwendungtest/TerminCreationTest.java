@@ -342,4 +342,4 @@ class TerminCreationTest {
                     () -> Assertions.assertEquals(List.of("Ben"), zweiter.getTeilnehmer()));
         }
     }
-}
+}//
