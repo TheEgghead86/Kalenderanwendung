@@ -130,6 +130,8 @@ Folgende Typen werden z.B. verwendet:
 | `test` | Hinzufügen oder Anpassen von Tests |
 | `refactor` | Umstrukturierung des Codes ohne Änderung der Funktionalität |
 | `style` | Formatierungs- und Stiländerungen |
+| `IGNOREME` | Zwischentest |
+
 
 ### Branches
 
