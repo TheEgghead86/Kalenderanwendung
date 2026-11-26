@@ -1,7 +1,10 @@
+
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>org.example</groupId>
@@ -15,7 +18,9 @@
         <relativePath/>
     </parent>
 
+    <!-- Dependencies -->
     <dependencies>
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
@@ -46,8 +51,10 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
+
     </dependencies>
 
+    <!-- Properties -->
     <properties>
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
@@ -55,13 +62,18 @@
         <argLine></argLine>
     </properties>
 
+    <!-- Build -->
     <build>
         <plugins>
+
+            <!-- Docker Compose -->
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.5.0</version>
+
                 <executions>
+
                     <execution>
                         <id>docker-compose-up</id>
                         <phase>initialize</phase>
@@ -95,9 +107,11 @@
                             </arguments>
                         </configuration>
                     </execution>
+
                 </executions>
             </plugin>
 
+            <!-- Spring Boot -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-dependency-plugin</artifactId>
@@ -124,10 +138,12 @@
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
 
+            <!-- PMD -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-pmd-plugin</artifactId>
                 <version>3.28.0</version>
+
                 <configuration>
                     <targetJdk>25</targetJdk>
                     <includeTests>true</includeTests>
@@ -136,6 +152,7 @@
                         <ruleset>rulesets/java/quickstart.xml</ruleset>
                     </rulesets>
                 </configuration>
+
                 <executions>
                     <execution>
                         <phase>verify</phase>
@@ -145,6 +162,97 @@
                     </execution>
                 </executions>
             </plugin>
+
         </plugins>
     </build>
+
+    <!-- Betriebssystemspezifische Testdatenbank-Initialisierung -->
+    <profiles>
+
+        <!-- Windows -->
+        <profile>
+            <id>windows-test-database</id>
+
+            <activation>
+                <os>
+                    <family>windows</family>
+                </os>
+            </activation>
+
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+
+                        <executions>
+                            <execution>
+                                <id>ensure-test-database</id>
+                                <phase>initialize</phase>
+
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+
+                                <configuration>
+                                    <executable>powershell.exe</executable>
+
+                                    <arguments>
+                                        <argument>-NoProfile</argument>
+                                        <argument>-ExecutionPolicy</argument>
+                                        <argument>Bypass</argument>
+                                        <argument>-File</argument>
+                                        <argument>docker/db-test.ps1</argument>
+                                    </arguments>
+                                </configuration>
+
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        <!-- Linux und macOS -->
+        <profile>
+            <id>unix-test-database</id>
+
+            <activation>
+                <os>
+                    <family>!windows</family>
+                </os>
+            </activation>
+
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+
+                        <executions>
+                            <execution>
+                                <id>ensure-test-database</id>
+                                <phase>initialize</phase>
+
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+
+                                <configuration>
+                                    <executable>sh</executable>
+
+                                    <arguments>
+                                        <argument>docker/db-test.sh</argument>
+                                    </arguments>
+                                </configuration>
+
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+    </profiles>
+
 </project>
