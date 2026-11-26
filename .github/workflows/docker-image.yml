@@ -65,6 +65,11 @@ jobs:
 
       - name: PMD Source Code Analyzer
         uses: pmd/pmd-github-action@v2
+        with:
+          version: '7.0.0'
+          rulesets: 'rulesets/java/quickstart.xml'
+          sourcePath: 'src'
+          analyzeModifiedFilesOnly: 'false'
 
       - name: PMD mit der Maven-Projektkonfiguration prüfen
         run: mvn --batch-mode --no-transfer-progress pmd:check
