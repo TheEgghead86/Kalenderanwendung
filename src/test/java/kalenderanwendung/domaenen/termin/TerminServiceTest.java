@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -21,13 +22,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class TerminServiceTest {
@@ -74,14 +68,14 @@ class TerminServiceTest {
         entity.setEnde(Timestamp.valueOf(ENDE));
         entity.setTeilnehmerListe(new ArrayList<>());
 
-        service = spy(new TerminService(terminRepository, kalenderRepository,
+        service = Mockito.spy(new TerminService(terminRepository, kalenderRepository,
                 terminTeilnehmerService));
         ReflectionTestUtils.setField(service, "entityManager", entityManager);
     }
 
     private void stubGefundenerTermin() {
-        when(terminRepository.findById(100)).thenReturn(Optional.of(entity));
-        when(kalenderRepository.findKalenderByUserId(10)).thenReturn(kalender);
+        Mockito.when(terminRepository.findById(100)).thenReturn(Optional.of(entity));
+        Mockito.when(kalenderRepository.findKalenderByUserId(10)).thenReturn(kalender);
     }
 
     private Termin aenderung() {
@@ -93,12 +87,13 @@ class TerminServiceTest {
 
     @Test
     void speichereTerminLegtNeuenTerminAn() {
-        when(kalenderRepository.findById(1)).thenReturn(Optional.of(kalender));
-        when(terminRepository.save(any(TerminEntity.class))).thenAnswer(invocation -> {
-            TerminEntity gespeichert = invocation.getArgument(0);
-            gespeichert.setId(100);
-            return gespeichert;
-        });
+        Mockito.when(kalenderRepository.findById(1)).thenReturn(Optional.of(kalender));
+        Mockito.when(terminRepository.save(Mockito.any(TerminEntity.class)))
+                .thenAnswer(invocation -> {
+                    TerminEntity gespeichert = invocation.getArgument(0);
+                    gespeichert.setId(100);
+                    return gespeichert;
+                });
         Termin neu = new Termin("Razputin", "Neuer Termin",
                 BEGINN, ENDE, "Notiz", List.of("Anna"));
         neu.setGanztaegig(true);
@@ -106,7 +101,7 @@ class TerminServiceTest {
         TerminEntity gespeichert = service.speichereTermin(1, neu);
 
         ArgumentCaptor<TerminEntity> captor = ArgumentCaptor.forClass(TerminEntity.class);
-        verify(terminRepository).save(captor.capture());
+        Mockito.verify(terminRepository).save(captor.capture());
         TerminEntity uebergeben = captor.getValue();
         Assertions.assertAll(
                 () -> Assertions.assertEquals(100, gespeichert.getId()),
@@ -128,24 +123,24 @@ class TerminServiceTest {
                         () -> service.speichereTermin(1, ohneTitel)),
                 () -> Assertions.assertThrows(IllegalArgumentException.class,
                         () -> service.speichereTermin(1, falscherZeitraum)));
-        verify(terminRepository, never()).save(any(TerminEntity.class));
+        Mockito.verify(terminRepository, Mockito.never()).save(Mockito.any(TerminEntity.class));
     }
 
     @Test
     void speichereTerminVerweigertGeloeschtenKalender() {
         kalender.setIstgeloescht(true);
-        when(kalenderRepository.findById(1)).thenReturn(Optional.of(kalender));
+        Mockito.when(kalenderRepository.findById(1)).thenReturn(Optional.of(kalender));
 
         Assertions.assertThrows(IllegalArgumentException.class,
                 () -> service.speichereTermin(1,
                         new Termin("Razputin", "Titel", BEGINN, ENDE, "", List.of())));
-        verify(terminRepository, never()).save(any(TerminEntity.class));
+        Mockito.verify(terminRepository, Mockito.never()).save(Mockito.any(TerminEntity.class));
     }
 
     @Test
     void aendereTerminUebernimmtNurErlaubteFelder() {
         stubGefundenerTermin();
-        when(terminRepository.saveAndFlush(entity)).thenReturn(entity);
+        Mockito.when(terminRepository.saveAndFlush(entity)).thenReturn(entity);
 
         service.aendereTermin(10, 100, aenderung());
 
@@ -157,40 +152,40 @@ class TerminServiceTest {
                 () -> Assertions.assertTrue(entity.getIstGanztaegig()),
                 () -> Assertions.assertSame(kalender, entity.getKalenderEntity()),
                 () -> Assertions.assertEquals("Razputin", owner.getVorname()));
-        verify(terminTeilnehmerService).syncTeilnehmer(entity, List.of("Anna"));
-        verify(terminRepository).saveAndFlush(entity);
-        verify(service, never()).markRollback();
+        Mockito.verify(terminTeilnehmerService).syncTeilnehmer(entity, List.of("Anna"));
+        Mockito.verify(terminRepository).saveAndFlush(entity);
+        Mockito.verify(service, Mockito.never()).markRollback();
     }
 
     @Test
     void aendereTerminSetztBeiDatenbankfehlerRollbackUndWirft() {
         stubGefundenerTermin();
-        when(terminRepository.saveAndFlush(entity))
+        Mockito.when(terminRepository.saveAndFlush(entity))
                 .thenThrow(new DataIntegrityViolationException("DB-Fehler"));
 
         TerminUpdateException exception = Assertions.assertThrows(TerminUpdateException.class,
                 () -> service.aendereTermin(10, 100, aenderung()));
 
         Assertions.assertTrue(exception.getMessage().contains("nicht aktualisiert"));
-        Assertions.assertTrue(exception.getCause() instanceof DataIntegrityViolationException);
-        verify(service).markRollback();
-        verify(entityManager).refresh(entity);
+        Assertions.assertInstanceOf(DataIntegrityViolationException.class, exception.getCause());
+        Mockito.verify(service).markRollback();
+        Mockito.verify(entityManager).refresh(entity);
     }
 
     @Test
     void aendereTerminRollbackAuchBeiFehlerInDerTeilnehmerSynchronisation() {
         stubGefundenerTermin();
-        doThrow(new IllegalArgumentException("Teilnehmer nicht gefunden"))
+        Mockito.doThrow(new IllegalArgumentException("Teilnehmer nicht gefunden"))
                 .when(terminTeilnehmerService)
                 .syncTeilnehmer(entity, List.of("Anna"));
 
         TerminUpdateException exception = Assertions.assertThrows(TerminUpdateException.class,
                 () -> service.aendereTermin(10, 100, aenderung()));
 
-        Assertions.assertTrue(exception.getCause() instanceof IllegalArgumentException);
-        verify(service).markRollback();
-        verify(entityManager).refresh(entity);
-        verify(terminRepository, never()).saveAndFlush(entity);
+        Assertions.assertInstanceOf(IllegalArgumentException.class, exception.getCause());
+        Mockito.verify(service).markRollback();
+        Mockito.verify(entityManager).refresh(entity);
+        Mockito.verify(terminRepository, Mockito.never()).saveAndFlush(entity);
     }
 
     @Test
@@ -201,30 +196,30 @@ class TerminServiceTest {
         TerminUpdateException exception = Assertions.assertThrows(TerminUpdateException.class,
                 () -> service.aendereTermin(10, 100, ungueltig));
 
-        Assertions.assertTrue(exception.getCause() instanceof IllegalArgumentException);
-        verify(service).markRollback();
-        verify(terminRepository, never()).saveAndFlush(entity);
+        Assertions.assertInstanceOf(IllegalArgumentException.class, exception.getCause());
+        Mockito.verify(service).markRollback();
+        Mockito.verify(terminRepository, Mockito.never()).saveAndFlush(entity);
     }
 
     @Test
     void aendereTerminVerhindertZugriffAufFremdenKalender() {
-        when(terminRepository.findById(100)).thenReturn(Optional.of(entity));
+        Mockito.when(terminRepository.findById(100)).thenReturn(Optional.of(entity));
         KalenderEntity fremd = new KalenderEntity();
         fremd.setId(2);
         fremd.setUserEntity(owner);
-        when(kalenderRepository.findKalenderByUserId(10)).thenReturn(fremd);
+        Mockito.when(kalenderRepository.findKalenderByUserId(10)).thenReturn(fremd);
 
         TerminUpdateException exception = Assertions.assertThrows(TerminUpdateException.class,
                 () -> service.aendereTermin(10, 100, aenderung()));
 
         Assertions.assertTrue(exception.getCause().getMessage().contains("gehört nicht"));
-        verify(terminRepository, never()).saveAndFlush(entity);
+        Mockito.verify(terminRepository, Mockito.never()).saveAndFlush(entity);
     }
 
     @Test
     void findeTermineMapptOwnerUndZeitraum() {
-        when(kalenderRepository.findKalenderByUserId(10)).thenReturn(kalender);
-        when(terminRepository.findByKalenderEntity_IdOrderByAnfangAsc(1))
+        Mockito.when(kalenderRepository.findKalenderByUserId(10)).thenReturn(kalender);
+        Mockito.when(terminRepository.findByKalenderEntity_IdOrderByAnfangAsc(1))
                 .thenReturn(List.of(entity));
 
         List<Termin> termine = service.findeTermine(10);
@@ -240,7 +235,7 @@ class TerminServiceTest {
 
     @Test
     void findeTerminMeldetFehlendenTermin() {
-        when(terminRepository.findById(404)).thenReturn(Optional.empty());
+        Mockito.when(terminRepository.findById(404)).thenReturn(Optional.empty());
 
         IllegalArgumentException exception = Assertions.assertThrows(
                 IllegalArgumentException.class, () -> service.findeTermin(404, 10));

@@ -8,12 +8,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class TerminTeilnehmerServiceTest {
@@ -51,18 +50,23 @@ class TerminTeilnehmerServiceTest {
 
     @Test
     void fuegtGewuenschteTeilnehmerHinzu() {
-        when(userRepository.findByVorname("Anna")).thenReturn(anna);
-        when(userRepository.findByVorname("Ben")).thenReturn(ben);
+        Mockito.when(userRepository.findByVorname("Anna")).thenReturn(anna);
+        Mockito.when(userRepository.findByVorname("Ben")).thenReturn(ben);
 
         service.syncTeilnehmer(termin, List.of("Anna", "Ben"));
 
-        Assertions.assertEquals(2, termin.getTeilnehmerListe().size());
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(2, termin.getTeilnehmerListe().size()),
+                () -> Assertions.assertEquals(anna,
+                        termin.getTeilnehmerListe().get(0).getUserEntity()),
+                () -> Assertions.assertEquals(ben,
+                        termin.getTeilnehmerListe().get(1).getUserEntity()));
     }
 
     @Test
     void entferntNichtMehrGewuenschteTeilnehmer() {
         termin.getTeilnehmerListe().add(teilnahme(anna));
-        when(userRepository.findByVorname("Ben")).thenReturn(ben);
+        Mockito.when(userRepository.findByVorname("Ben")).thenReturn(ben);
 
         service.syncTeilnehmer(termin, List.of("Ben"));
 
@@ -83,7 +87,7 @@ class TerminTeilnehmerServiceTest {
 
     @Test
     void lehntUnbekanntenTeilnehmerAb() {
-        when(userRepository.findByVorname("Unbekannt")).thenReturn(null);
+        Mockito.when(userRepository.findByVorname("Unbekannt")).thenReturn(null);
 
         IllegalArgumentException exception = Assertions.assertThrows(
                 IllegalArgumentException.class,
