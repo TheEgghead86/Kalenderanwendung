@@ -235,7 +235,7 @@ class TerminServiceTest {
     }
 
     @Test
-    void aendereTerminFängtUngueltigeEingabenAbOhneZuSpeichern() {
+    void aendereTerminFaengtUngueltigeEingabenAbOhneZuSpeichern() {
         stubGefundenerTermin();
         Termin ungueltig = new Termin("Owner", "", BEGINN, ENDE, "", List.of());
 

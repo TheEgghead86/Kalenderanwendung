@@ -187,10 +187,10 @@ public final class TerminEingabe {
             return null;
         }
         String roh = eingabe.strip();
-        if (roh.equalsIgnoreCase("heute")) {
+        if ("heute".equalsIgnoreCase(roh)) {
             return heute.atTime(standardZeit);
         }
-        if (roh.equalsIgnoreCase("morgen")) {
+        if ("morgen".equalsIgnoreCase(roh)) {
             return heute.plusDays(1).atTime(standardZeit);
         }
 
@@ -245,20 +245,18 @@ public final class TerminEingabe {
                 zeitpunkt = datum.atTime(zeit);
             } else if (matcher.matches() && matcher.group(4) != null) {
                 zeitpunkt = parseDatumZeit(roh, datum, LocalTime.MIDNIGHT);
-            } else if (roh.isEmpty() || roh.equalsIgnoreCase("auto")
+            } else if (roh.isEmpty() || "auto".equalsIgnoreCase(roh)
                     || parseDatum(roh, datum) != null) {
                 System.out.println("Für nicht ganztägige Termine ist eine Uhrzeit erforderlich.");
                 continue;
             }
             if (zeitpunkt == null) {
                 System.out.println(UNGUELTIGER_ZEITPUNKT);
-                continue;
-            }
-            if (beginn != null && !zeitpunkt.isAfter(beginn)) {
+            } else if (beginn != null && !zeitpunkt.isAfter(beginn)) {
                 System.out.println(ENDE_VOR_BEGINN);
-                continue;
+            } else {
+                return zeitpunkt;
             }
-            return zeitpunkt;
         }
     }
 
@@ -293,13 +291,11 @@ public final class TerminEingabe {
             }
             if (ende == null) {
                 System.out.println(UNGUELTIGER_ZEITPUNKT);
-                continue;
-            }
-            if (!ende.isAfter(begin)) {
+            } else if (!ende.isAfter(begin)) {
                 System.out.println(ENDE_VOR_BEGINN);
-                continue;
+            } else {
+                return ende;
             }
-            return ende;
         }
     }
 
@@ -312,9 +308,9 @@ public final class TerminEingabe {
                     ? standard : parseDatum(roh);
             if (datum == null) {
                 System.out.println(UNGUELTIGES_DATUM);
-                continue;
+            } else {
+                return datum;
             }
-            return datum;
         }
     }
 
@@ -326,12 +322,12 @@ public final class TerminEingabe {
             if (roh.isEmpty()) {
                 return standard;
             }
-            if (roh.equalsIgnoreCase("j") || roh.equalsIgnoreCase("ja")
-                    || roh.equalsIgnoreCase("y")) {
+            if ("j".equalsIgnoreCase(roh) || "ja".equalsIgnoreCase(roh)
+                    || "y".equalsIgnoreCase(roh)) {
                 return true;
             }
-            if (roh.equalsIgnoreCase("n") || roh.equalsIgnoreCase("nein")
-                    || roh.equalsIgnoreCase("no")) {
+            if ("n".equalsIgnoreCase(roh) || "nein".equalsIgnoreCase(roh)
+                    || "no".equalsIgnoreCase(roh)) {
                 return false;
             }
             System.out.println(UNGUELTIGE_JA_NEIN_ANTWORT);
@@ -370,10 +366,10 @@ public final class TerminEingabe {
         }
         String roh = eingabe.strip();
         LocalTime naechsteStunde = naechsteVolleStunde(jetzt).toLocalTime();
-        if (roh.equalsIgnoreCase("heute")) {
+        if ("heute".equalsIgnoreCase(roh)) {
             return LocalDateTime.of(jetzt.toLocalDate(), naechsteStunde);
         }
-        if (roh.equalsIgnoreCase("morgen")) {
+        if ("morgen".equalsIgnoreCase(roh)) {
             return LocalDateTime.of(jetzt.toLocalDate().plusDays(1), naechsteStunde);
         }
 
@@ -403,15 +399,14 @@ public final class TerminEingabe {
                 System.out.println("Bitte einen Beginn eingeben (oder 'auto').");
                 continue;
             }
-            if (roh.equalsIgnoreCase("auto")) {
+            if ("auto".equalsIgnoreCase(roh)) {
                 return naechsteVolleStunde();
             }
             LocalDateTime beginn = parseBeginn(roh, LocalDateTime.now());
-            if (beginn == null) {
-                System.out.println(UNGUELTIGER_ZEITPUNKT);
-                continue;
+            if (beginn != null) {
+                return beginn;
             }
-            return beginn;
+            System.out.println(UNGUELTIGER_ZEITPUNKT);
         }
     }
 

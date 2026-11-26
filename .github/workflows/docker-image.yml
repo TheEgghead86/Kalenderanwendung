@@ -39,23 +39,12 @@ jobs:
       - name: Code auschecken
         uses: actions/checkout@v4
 
-      - name: PMD Source Code Analyzer
-        uses: pmd/pmd-github-action@v2
+      - name: Java 25 für PMD einrichten
+        uses: actions/setup-java@v4
         with:
-          version: '7.0.0'
-          ruleSets: 'rulesets/java/quickstart.xml'
-          sourcePath: 'src'
-          analyzeModifiedFilesOnly: 'false'
+          distribution: temurin
+          java-version: '25'
+          cache: maven
 
-      - name:  Abbruch bei PMD Verletzungen
-        if: always()
-        run: |
-          if [ -f pmd-report.sarif ]; then
-            violations=$(jq '[.runs[].results[]?] | length' pmd-report.sarif)
-            echo "PMD violations: $violations"
-      
-            if [ "$violations" -gt 0 ]; then
-              echo "::error::PMD found $violations violations!"
-              exit 1
-            fi
-          fi
+      - name: PMD mit der Maven-Projektkonfiguration prüfen
+        run: mvn --batch-mode --no-transfer-progress pmd:check

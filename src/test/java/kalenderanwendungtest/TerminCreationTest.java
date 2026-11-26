@@ -293,7 +293,7 @@ class TerminCreationTest {
     }
 
     @Test
-    void ganztägigSetztBeginn0000UndEnde2359() {
+    void ganztaegigSetztBeginn0000UndEnde2359() {
         Termin termin = erstellen("Titel", "j", morgenVormittag(), "Heute", "", "");
 
         Assertions.assertAll(
@@ -303,7 +303,7 @@ class TerminCreationTest {
     }
 
     @Test
-    void ganztägigUebernimmtBeiLeeremDatumDenBeginn() {
+    void ganztaegigUebernimmtBeiLeeremDatumDenBeginn() {
         Termin termin = erstellen("Titel", "j", "13.11.2026", "", "", "");
 
         Assertions.assertAll(
@@ -313,7 +313,7 @@ class TerminCreationTest {
     }
 
     @Test
-    void fragtNachUngueltigerGanztägigAntwortErneut() {
+    void fragtNachUngueltigerGanztaegigAntwortErneut() {
         Termin termin = erstellen("Titel", "vielleicht", "j", morgenVormittag(), "Morgen", "", "");
 
         Assertions.assertAll(
@@ -322,7 +322,7 @@ class TerminCreationTest {
     }
 
     @Test
-    void fragtNachUngueltigemGanztägigDatumErneut() {
+    void fragtNachUngueltigemGanztaegigDatumErneut() {
         Termin termin = erstellen("Titel", "j", morgenVormittag(), "ungueltig", "Morgen", "", "");
 
         Assertions.assertAll(
