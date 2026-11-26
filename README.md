@@ -111,6 +111,16 @@ src/test/resources/application.properties
 
 Für die Tests wird `spring.jpa.hibernate.ddl-auto=create-drop` verwendet. Dadurch werden die benötigten Tabellen für den Testlauf erstellt und nach dem Testlauf wieder entfernt.
 
+### PMD prüfen
+
+Lokal und in GitHub Actions wird dieselbe PMD-Konfiguration aus der `pom.xml` verwendet, einschließlich der Testquellen:
+
+```bash
+mvn --batch-mode --no-transfer-progress pmd:check
+```
+
+Dieser Check benötigt keine laufende Datenbank. Regelverstöße lassen den Check fehlschlagen. Die Berichte liegen unter `target/pmd.xml` und `target/reports/pmd.html` und werden in GitHub Actions als Artefakt `pmd-reports` bereitgestellt.
+
 ### Commits
 
 Für Commit-Nachrichten werden **Conventional Commits** verwendet.
