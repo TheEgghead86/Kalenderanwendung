@@ -133,7 +133,7 @@ class TerminAenderungTest {
     }
 
     @Test
-    void ganztägigSetztBeginn0000UndEnde2359() {
+    void ganztaegigSetztBeginn0000UndEnde2359() {
         Termin ergebnis = aendern("", "j", "", "Heute", "", "");
 
         Assertions.assertAll(

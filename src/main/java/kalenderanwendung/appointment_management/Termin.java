@@ -6,6 +6,8 @@ import java.util.List;
 public class Termin{
     private Integer id;
     private String titel;
+    // Wird über die bestehende Konstruktor-/Setter-Schnittstelle geschrieben, derzeit nicht gelesen.
+    @SuppressWarnings("PMD.UnusedPrivateField")
     private String dateUnformat;
     private LocalDate date;
     private String notiz;
