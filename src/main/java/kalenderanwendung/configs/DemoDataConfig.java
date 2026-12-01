@@ -19,7 +19,7 @@ public class DemoDataConfig {
         return args -> {
             logger.info("Beispiel Daten werden geprüft...");
 
-            if (userRepository.existsByEmail("Razputin@Lasttest.com") == false) {
+            if (userRepository.existsByEmailIgnoreCase("Razputin@Lasttest.com") == false) {
                 logger.info("Beispiel Daten werden angelegt...");
 
                 UserEntity neuerUser1 = userService.erstelleUserMitKalender("Razputin",
@@ -29,7 +29,7 @@ public class DemoDataConfig {
                 logger.info("Demo-Nutzer {} wurde erfolgreich erstellt.", neuerUser1.getVorname());
             }
 
-            if (userRepository.existsByEmail("Brock@Lasttest.com") == false) {
+            if (userRepository.existsByEmailIgnoreCase("Brock@Lasttest.com") == false) {
 
                 UserEntity neuerUser2 = userService.erstelleUserMitKalender("Brock",
                                                                             "Samson",

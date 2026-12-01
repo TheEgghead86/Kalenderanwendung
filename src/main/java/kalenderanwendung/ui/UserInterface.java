@@ -1,5 +1,6 @@
 package kalenderanwendung.ui;
 
+import kalenderanwendung.appointment_management.Termin;
 import kalenderanwendung.domaenen.termin.CsvExportService;
 import kalenderanwendung.domaenen.termin.TerminEntity;
 import kalenderanwendung.domaenen.termin.TerminService;
@@ -86,7 +87,7 @@ public class UserInterface {
             String email = scanner.nextLine().strip();
             logger.debug("Login-Versuch für E-Mail '{}'.", email);
 
-            UserEntity benutzer = userRepository.findByEmail(email);
+            UserEntity benutzer = userRepository.findByEmailIgnoreCase(email);
             if (benutzer != null) {
                 Integer benutzerId = benutzer.getId();
                 logger.info("Erfolgreicher Login für Benutzer ID={}.", benutzerId);
@@ -244,5 +245,32 @@ public class UserInterface {
 
 
 
+
+    public void zeigeTermine(List<Termin> termine) {
+        if (termine == null || termine.isEmpty()) {
+            System.out.println("Keine Termine vorhanden.");
+            return;
+        }
+        for (Termin termin : termine) {
+            System.out.println(beschreibe(termin));
+        }
+    }
+
+    public void zeigeTermin(Termin termin) {
+        if (termin == null) {
+            System.out.println("Kein Termin gefunden.");
+            return;
+        }
+        System.out.println(beschreibe(termin));
+    }
+
+    private String beschreibe(Termin termin) {
+        return "ID: " + termin.getId()
+                + " | Titel: " + termin.getTitel()
+                + " | " + (termin.isGanztaegig()
+                        ? "ganztägig am " + termin.getBegin().toLocalDate()
+                        : "Beginn: " + termin.getBegin() + " | Ende: " + termin.getEnd())
+                + " | Owner: " + termin.getTerminOwner();
+    }
 
 }

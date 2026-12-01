@@ -22,7 +22,7 @@ public class UserService {
 
     @Transactional
     public UserEntity erstelleUserMitKalender(String name, String lastName, String email) {
-if (name == null || name.isBlank()
+        if (name == null || name.isBlank()
                 || lastName == null || lastName.isBlank()
                 || email == null || email.isBlank()) {
             logger.warn("Registrierung abgelehnt: Pflichtfelder unvollständig (E-Mail={}).", email);
@@ -55,7 +55,7 @@ if (name == null || name.isBlank()
         if (email == null || email.isBlank()) {
             return false;
         }
-        Boolean exists = userRepository.existsByEmail(email.strip());
+        Boolean exists = userRepository.existsByEmailIgnoreCase(email.strip());
         return Boolean.TRUE.equals(exists);
     }
 }

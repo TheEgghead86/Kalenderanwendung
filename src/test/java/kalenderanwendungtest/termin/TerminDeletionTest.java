@@ -6,6 +6,7 @@ import kalenderanwendung.domaenen.termin.TerminCleanUpService;
 import kalenderanwendung.domaenen.termin.TerminEntity;
 import kalenderanwendung.domaenen.termin.TerminRepository;
 import kalenderanwendung.domaenen.termin.TerminService;
+import kalenderanwendung.domaenen.terminteilnehmerentity.TerminTeilnehmerService;
 import kalenderanwendung.domaenen.user.UserRepository;
 import kalenderanwendung.domaenen.user.UserService;
 import org.assertj.core.api.Assertions;
@@ -28,7 +29,7 @@ import java.util.List;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({UserService.class, TerminService.class, TerminCleanUpService.class})
+@Import({UserService.class, TerminService.class, TerminCleanUpService.class, TerminTeilnehmerService.class})
 public class TerminDeletionTest {
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
@@ -80,7 +81,8 @@ public class TerminDeletionTest {
         );
 
         TerminEntity savedTermin = terminService.speichereTermin(
-                userRepository.getByEmail("DasIstEineMail@mail.com").getId(),
+                kalenderRepository.findKalenderByUserId(
+                        userRepository.getByEmailIgnoreCase("DasIstEineMail@mail.com").getId()).getId(),
                 termin
         );
         int terminId = savedTermin.getId();
@@ -109,7 +111,8 @@ public class TerminDeletionTest {
         );
 
         TerminEntity savedTermin = terminService.speichereTermin(
-                userRepository.getByEmail("DasIstEineMail@mail.com").getId(),
+                kalenderRepository.findKalenderByUserId(
+                        userRepository.getByEmailIgnoreCase("DasIstEineMail@mail.com").getId()).getId(),
                 termin
         );
         int terminId = savedTermin.getId();

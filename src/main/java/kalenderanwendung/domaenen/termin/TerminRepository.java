@@ -34,7 +34,15 @@ public interface TerminRepository extends JpaRepository<TerminEntity, Integer> {
             @Param("kalenderId") Integer kalenderId,
             @Param("tag") LocalDate tag
     );
-@Query("SELECT t FROM TerminEntity t WHERE t.kalenderEntity.id = :kalenderId AND t.istGeloescht = false")
-List<TerminEntity> findByKalenderEntityId(@Param("kalenderId") Integer kalenderId);
+    @Query("SELECT t FROM TerminEntity t WHERE t.kalenderEntity.id = :kalenderId AND t.istGeloescht = false")
+    List<TerminEntity> findByKalenderEntityId(@Param("kalenderId") Integer kalenderId);
 
+    // Der Unterstrich trennt für Spring Data den Eigenschaftspfad kalenderEntity.id.
+    @SuppressWarnings("PMD.MethodNamingConventions")
+    @Query("""
+        SELECT t FROM TerminEntity t
+        WHERE t.kalenderEntity.id = :kalenderId AND t.istGeloescht = false
+        ORDER BY t.anfang ASC
+        """)
+    List<TerminEntity> findByKalenderEntity_IdOrderByAnfangAsc(@Param("kalenderId") Integer kalenderId);
 }

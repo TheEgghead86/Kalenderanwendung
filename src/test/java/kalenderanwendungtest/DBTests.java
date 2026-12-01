@@ -1,0 +1,165 @@
+package kalenderanwendungtest;
+
+import kalenderanwendung.appointment_management.Termin;
+import kalenderanwendung.domaenen.kalender.KalenderEntity;
+import kalenderanwendung.domaenen.kalender.KalenderRepository;
+import kalenderanwendung.domaenen.termin.TerminEntity;
+import kalenderanwendung.domaenen.termin.TerminRepository;
+import kalenderanwendung.domaenen.termin.TerminService;
+import kalenderanwendung.domaenen.terminteilnehmerentity.TerminTeilnehmerEntity;
+import kalenderanwendung.domaenen.terminteilnehmerentity.TerminTeilnehmerService;
+import kalenderanwendung.domaenen.user.UserEntity;
+import kalenderanwendung.domaenen.user.UserRepository;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.domain.EntityScan;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+
+
+/**
+ * Datenbanktests für Hinzufügen, Ändern und Löschen von Terminen.
+ * Sie laufen gegen die in application.properties konfigurierte PostgreSQL-Datenbank.
+ */
+@DataJpaTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Import({TerminService.class, TerminTeilnehmerService.class})
+class DBTests {
+
+    private static final LocalDateTime BEGINN =
+            LocalDateTime.of(2026, 11, 12, 10, 0);
+    private static final LocalDateTime ENDE = BEGINN.plusHours(1);
+    private static final LocalDateTime NEUER_BEGINN =
+            LocalDateTime.of(2026, 11, 13, 12, 0);
+    private static final LocalDateTime NEUES_ENDE =
+            LocalDateTime.of(2026, 11, 13, 13, 0);
+
+    @Configuration
+    @EnableJpaRepositories(basePackages = "kalenderanwendung.domaenen")
+    @EntityScan(basePackages = "kalenderanwendung.domaenen")
+    static class DatabaseTestConfiguration {
+    }
+
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private KalenderRepository kalenderRepository;
+    @Autowired
+    private TerminRepository terminRepository;
+    @Autowired
+    private TerminService terminService;
+    @Autowired
+    private TestEntityManager entityManager;
+
+    private UserEntity owner;
+    private KalenderEntity kalender;
+
+    @BeforeEach
+    void setUp() {
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        owner = speichereUser("Owner-" + suffix);
+        kalender = new KalenderEntity();
+        kalender.setUserEntity(owner);
+        kalender = kalenderRepository.save(kalender);
+    }
+
+    private UserEntity speichereUser(String vorname) {
+        UserEntity user = new UserEntity();
+        user.setVorname(vorname);
+        user.setNachname("DBTester");
+        user.setEmail(vorname + "@dbtest.example.com");
+        return userRepository.save(user);
+    }
+
+    private Integer speichereTermin(String titel) {
+        Termin termin = new Termin(owner.getVorname(), titel,
+                BEGINN, ENDE, "Notiz", List.of());
+        TerminEntity gespeichert = terminService.speichereTermin(kalender.getId(), termin);
+        Assertions.assertNotNull(gespeichert.getId());
+        entityManager.flush();
+        entityManager.clear();
+        return gespeichert.getId();
+    }
+
+    @Test
+    void emailSucheIgnoriertGrossUndKleinschreibung() {
+        entityManager.flush();
+        entityManager.clear();
+
+        String kleingeschrieben = owner.getEmail().toLowerCase(Locale.ROOT);
+        String grossgeschrieben = owner.getEmail().toUpperCase(Locale.ROOT);
+
+        for (String email : List.of(owner.getEmail(), kleingeschrieben, grossgeschrieben)) {
+            Assertions.assertAll(
+                    () -> Assertions.assertTrue(userRepository.existsByEmailIgnoreCase(email)),
+                    () -> Assertions.assertEquals(owner.getId(),
+                            userRepository.findByEmailIgnoreCase(email).getId()),
+                    () -> Assertions.assertEquals(owner.getId(),
+                            userRepository.getByEmailIgnoreCase(email).getId()));
+        }
+    }
+
+    @Test
+    void hinzufuegenSpeichertTerminInDerDatenbank() {
+        Integer terminId = speichereTermin("DB-Termin");
+
+        TerminEntity geladen = terminRepository.findById(terminId).orElseThrow();
+
+        Assertions.assertAll(
+                () -> Assertions.assertEquals("DB-Termin", geladen.getTitel()),
+                () -> Assertions.assertEquals("Notiz", geladen.getBeschreibung()),
+                () -> Assertions.assertEquals(BEGINN, geladen.getAnfang().toLocalDateTime()),
+                () -> Assertions.assertEquals(ENDE, geladen.getEnde().toLocalDateTime()),
+                () -> Assertions.assertEquals(kalender.getId(), geladen.getKalenderEntity().getId()));
+    }
+
+    @Test
+    void updatenAendertTerminUndTeilnehmerInDerDatenbank() {
+        Integer terminId = speichereTermin("Ursprung");
+        String teilnehmerName = "Teilnehmer-" + UUID.randomUUID().toString().substring(0, 8);
+        speichereUser(teilnehmerName);
+        entityManager.flush();
+        entityManager.clear();
+
+        Termin aenderung = new Termin("Ein anderer Owner", "Geändert",
+                NEUER_BEGINN, NEUES_ENDE, "Neue Notiz", List.of(teilnehmerName));
+        terminService.aendereTermin(owner.getId(), terminId, aenderung);
+        entityManager.flush();
+        entityManager.clear();
+
+        TerminEntity geladen = terminRepository.findById(terminId).orElseThrow();
+        Assertions.assertAll(
+                () -> Assertions.assertEquals("Geändert", geladen.getTitel()),
+                () -> Assertions.assertEquals("Neue Notiz", geladen.getBeschreibung()),
+                () -> Assertions.assertEquals(NEUER_BEGINN, geladen.getAnfang().toLocalDateTime()),
+                () -> Assertions.assertEquals(NEUES_ENDE, geladen.getEnde().toLocalDateTime()),
+                () -> Assertions.assertEquals(kalender.getId(), geladen.getKalenderEntity().getId()),
+                () -> Assertions.assertEquals(owner.getId(),
+                        geladen.getKalenderEntity().getUserEntity().getId()),
+                () -> Assertions.assertEquals(1, geladen.getTeilnehmerListe().size()));
+        TerminTeilnehmerEntity teilnahme = geladen.getTeilnehmerListe().get(0);
+        Assertions.assertEquals(teilnehmerName, teilnahme.getUserEntity().getVorname());
+    }
+
+    @Test
+    void loeschenEntferntTerminAusDerDatenbank() {
+        Integer terminId = speichereTermin("Zum Löschen");
+
+        terminRepository.deleteById(terminId);
+        entityManager.flush();
+        entityManager.clear();
+
+        Assertions.assertTrue(terminRepository.findById(terminId).isEmpty());
+    }
+}

@@ -2,6 +2,8 @@ package kalenderanwendung.controller;
 
 import kalenderanwendung.appointment_management.Termin;
 import kalenderanwendung.appointment_management.TerminCreation;
+import kalenderanwendung.appointment_management.TerminAenderung;
+import kalenderanwendung.domaenen.termin.TerminUpdateException;
 import kalenderanwendung.domaenen.kalender.KalenderEntity;
 import kalenderanwendung.domaenen.kalender.KalenderRepository;
 import kalenderanwendung.domaenen.termin.TerminService;
@@ -12,6 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
 import java.util.regex.Pattern;
@@ -359,7 +362,37 @@ public class CliController {
 
                 UserInterface.clearScreen();
 
-                System.out.println("Schnittstelle zu UC3");
+                try {
+                    List<Termin> termine = terminService
+                            .findeTermine(benutzer.getId());
+                    userInterface.zeigeTermine(termine);
+
+                    System.out.print("Termin-ID zum Ändern: ");
+                    if (!scanner.hasNextLine()) {
+                        throw new IllegalStateException(
+                                "Eingabe beendet.");
+                    }
+                    Integer terminId = Integer.valueOf(
+                            scanner.nextLine().strip());
+
+                    Termin aktuell = terminService.findeTermin(
+                            terminId, benutzer.getId());
+                    userInterface.zeigeTermin(aktuell);
+
+                    Termin geaendert = new TerminAenderung()
+                            .aendere(scanner, aktuell);
+                    terminService.aendereTermin(
+                            benutzer.getId(),
+                            terminId, geaendert);
+                    System.out.println(
+                            "Termin wurde erfolgreich aktualisiert.");
+                } catch (IllegalArgumentException
+                         | IllegalStateException
+                         | TerminUpdateException e) {
+                    System.out.println(
+                            "Termin konnte nicht aktualisiert werden: "
+                                    + e.getMessage());
+                }
 
                 pause(scanner);
             }

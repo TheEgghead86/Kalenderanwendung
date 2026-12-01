@@ -16,7 +16,6 @@ import java.util.Arrays;
 import java.util.List;
 
 
-
 /** Tests des aktuellen Datenobjekts, ohne zusätzliche Validierungsregeln. */
 class TerminTest {
     private static final LocalDateTime BEGINN = LocalDateTime.of(2026, 11, 12, 10, 0);
@@ -30,13 +29,13 @@ class TerminTest {
     void vollstaendigerKonstruktorUebernimmtAlleWerte() {
         Termin t = termin();
         Assertions.assertAll(
-                () ->  Assertions.assertEquals("Besitzer", t.getTerminOwner()),
-                () ->  Assertions.assertEquals("Titel", t.getTitel()),
-                () ->  Assertions.assertEquals(BEGINN, t.getBegin()),
-                () ->  Assertions.assertEquals(ENDE, t.getEnd()),
-                () ->  Assertions.assertEquals(BEGINN.toLocalDate(), t.getDate()),
-                () ->  Assertions.assertEquals("Beschreibung", t.getNotiz()),
-                () ->  Assertions.assertEquals(List.of("Anna"), t.getTeilnehmer()));
+                () -> Assertions.assertEquals("Besitzer", t.getTerminOwner()),
+                () -> Assertions.assertEquals("Titel", t.getTitel()),
+                () -> Assertions.assertEquals(BEGINN, t.getBegin()),
+                () -> Assertions.assertEquals(ENDE, t.getEnd()),
+                () -> Assertions.assertEquals(BEGINN.toLocalDate(), t.getDate()),
+                () -> Assertions.assertEquals("Beschreibung", t.getNotiz()),
+                () -> Assertions.assertEquals(List.of("Anna"), t.getTeilnehmer()));
     }
 
     @ParameterizedTest
@@ -123,26 +122,26 @@ class TerminTest {
         LocalDate datum = LocalDate.of(2028, 2, 29);
         Termin t = new Termin(datum, "Notiz", "Titel");
         Assertions.assertAll(
-                () ->  Assertions.assertEquals(datum, t.getDate()),
-                () ->  Assertions.assertEquals("Titel", t.getTitel()),
-                () ->  Assertions.assertEquals("Notiz", t.getNotiz()),
-                () ->  Assertions.assertNull(t.getBegin()),
-                () ->  Assertions.assertNull(t.getEnd()),
-                () ->  Assertions.assertNull(t.getTerminOwner()),
-                () ->  Assertions.assertTrue(t.getTeilnehmer().isEmpty()));
+                () -> Assertions.assertEquals(datum, t.getDate()),
+                () -> Assertions.assertEquals("Titel", t.getTitel()),
+                () -> Assertions.assertEquals("Notiz", t.getNotiz()),
+                () -> Assertions.assertNull(t.getBegin()),
+                () -> Assertions.assertNull(t.getEnd()),
+                () -> Assertions.assertNull(t.getTerminOwner()),
+                () -> Assertions.assertTrue(t.getTeilnehmer().isEmpty()));
     }
 
     @Test
     void stringKonstruktorUebernimmtTitelUndNotizOhneDatumZuParsen() {
         Termin t = new Termin("Titel", "12.11.2026", "Notiz");
         Assertions.assertAll(
-                () ->  Assertions.assertEquals("Titel", t.getTitel()),
-                () ->  Assertions.assertEquals("Notiz", t.getNotiz()),
-                () ->  Assertions.assertNull(t.getDate()),
-                () ->  Assertions.assertNull(t.getBegin()),
-                () ->  Assertions.assertNull(t.getEnd()),
-                () ->  Assertions.assertNull(t.getTerminOwner()),
-                () ->  Assertions.assertTrue(t.getTeilnehmer().isEmpty()));
+                () -> Assertions.assertEquals("Titel", t.getTitel()),
+                () -> Assertions.assertEquals("Notiz", t.getNotiz()),
+                () -> Assertions.assertNull(t.getDate()),
+                () -> Assertions.assertNull(t.getBegin()),
+                () -> Assertions.assertNull(t.getEnd()),
+                () -> Assertions.assertNull(t.getTerminOwner()),
+                () -> Assertions.assertTrue(t.getTeilnehmer().isEmpty()));
     }
 
     @ParameterizedTest
@@ -192,6 +191,7 @@ class TerminTest {
     @NullSource
     @ValueSource(strings = {"12.11.2026", "ungueltig"})
     void unformatierterDatumSetterVeraendertDasAuslesbareDatumNicht(String rohDatum) {
+        // Es existiert kein Getter für dateUnformat. Geprüft wird nur das öffentliche Verhalten.
         Termin t = termin();
         t.setDateUnforma(rohDatum);
         Assertions.assertEquals(BEGINN.toLocalDate(), t.getDate());
@@ -232,5 +232,27 @@ class TerminTest {
         Assertions.assertEquals("Titel", zweiter.getTitel());
         Assertions.assertEquals("Beschreibung", zweiter.getNotiz());
         Assertions.assertEquals(BEGINN.toLocalDate(), zweiter.getDate());
+    }
+
+    @Test
+    void setBeginSetztDasDatumNeuUndLaesstDenOwnerUnveraendert() {
+        Termin t = termin();
+        LocalDateTime neuerBeginn = LocalDateTime.of(2027, 3, 4, 8, 30);
+        t.setBegin(neuerBeginn);
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(neuerBeginn, t.getBegin()),
+                () -> Assertions.assertEquals(LocalDate.of(2027, 3, 4), t.getDate()),
+                () -> Assertions.assertEquals("Besitzer", t.getTerminOwner()));
+    }
+
+    @Test
+    void setEndUndSetTeilnehmerUebernimmtNeueWerte() {
+        Termin t = termin();
+        LocalDateTime neuesEnde = LocalDateTime.of(2027, 3, 4, 9, 30);
+        t.setEnd(neuesEnde);
+        t.setTeilnehmer(List.of("Ben", "Cem"));
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(neuesEnde, t.getEnd()),
+                () -> Assertions.assertEquals(List.of("Ben", "Cem"), t.getTeilnehmer()));
     }
 }

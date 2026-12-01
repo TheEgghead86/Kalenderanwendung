@@ -1,16 +1,14 @@
 package kalenderanwendung.appointment_management;
+
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.time.format.ResolverStyle;
-import java.util.Scanner;
 import java.util.List;
-import java.util.ArrayList;
+import java.util.Scanner;
 
 public class TerminCreation {
-    private static final DateTimeFormatter FORMAT = DateTimeFormatter
-            .ofPattern("dd.MM.uuuu HH:mm")
-            .withResolverStyle(ResolverStyle.STRICT);
+
+    private static final String EOF =
+            "Eingabe beendet! Es wurde kein Termin erstellt.";
 
     public Termin create(Scanner scanner, String terminOwner) {
 
@@ -20,65 +18,40 @@ public class TerminCreation {
         }
 
         System.out.println("=== Termin erstellen ===");
-        //Titel card nicht blank/null sein
-        String titel = mandatoryText(scanner, "Titel: ");
-        //Eingabe des Termin-Starts
-        LocalDateTime begin = time(scanner, "Beginn (TT.MM.JJJJ HH:mm): ");
-        //Eingabe Termin-Ende //Pruefung auf Ende vor Beginn
-        LocalDateTime end;
-        do {
-            end = time(scanner, "Ende (TT.MM.JJJJ HH:mm): ");
-            if (!end.isAfter(begin)) {
-                System.out.println("Das Ende muss nach dem Beginn liegen.");
-            }
-        } while (!end.isAfter(begin));
+        //Titel dard nicht blank/null sein
+        String titel = TerminEingabe.mandatoryText(scanner, "Titel: ");
 
-        String beschreibung = line(scanner, "Beschreibung (optional): ");
-        String eingabe = line(scanner,
-                "Teilnehmer, durch Komma getrennt (optional): ");
-        List<String> teilnehmer = new ArrayList<>();
-        for (String name : eingabe.split(",")) {
-            if (!name.isBlank()) {
-                teilnehmer.add(name.strip());
-            }
+        boolean ganztaegig = TerminEingabe.ganztaegig(
+                scanner, "Ganztägig? (j/n): ", false, EOF);
+
+        LocalDateTime begin = ganztaegig
+                ? TerminEingabe.begin(scanner, "Beginn: ", null, EOF)
+                : TerminEingabe.zeitpunktMitUhrzeit(scanner,
+                        "Beginn (mit Uhrzeit): ", null, EOF);
+
+        LocalDateTime end;
+        if (ganztaegig) {
+            LocalDate datum = TerminEingabe.datum(scanner,
+                    "Datum [" + TerminEingabe.DATUM_FORMAT.format(begin.toLocalDate()) + "]: ",
+                    begin.toLocalDate(), EOF);
+            begin = datum.atStartOfDay();
+            end = datum.atTime(23, 59);
+        } else {
+            end = TerminEingabe.zeitpunktMitUhrzeit(scanner,
+                    "Ende (mit Uhrzeit): ", begin, EOF);
         }
+
+        String beschreibung = TerminEingabe.line(
+                scanner, "Beschreibung (optional): ");
+        String eingabe = TerminEingabe.line(
+                scanner, "Teilnehmer, durch Komma getrennt (optional): ");
+        List<String> teilnehmer = TerminEingabe.teileTeilnehmer(eingabe);
 
         System.out.println("Terminobjekt wird erstellt: " + titel);
 
-        // Das Objekt wird erst nach vollständiger Eingabe erzeugt.
-        return new Termin(terminOwner, titel, begin, end,
-                beschreibung, List.copyOf(teilnehmer));
+        Termin termin = new Termin(terminOwner, titel, begin, end,
+                beschreibung, teilnehmer);
+        termin.setGanztaegig(ganztaegig);
+        return termin;
     }
-
-    private static LocalDateTime time(Scanner scanner, String frage) {
-        while (true) {
-            try {
-                return LocalDateTime.parse(line(scanner, frage), FORMAT);
-            } catch (DateTimeParseException e) {
-                System.out.println(
-                        "Ungültiger Zeitpunkt. Beispiel: 05.11.2026 14:30");
-            }
-        }
-    }
-
-    private static String mandatoryText(Scanner scanner, String frage) {
-        while (true) {
-            String text = line(scanner, frage);
-            if (!text.isBlank()) {
-                return text;
-            }
-            System.out.println("Die Eingabe darf nicht leer sein.");
-        }
-    }
-
-    private static String line(Scanner scanner, String frage) {
-        System.out.print(frage);
-        if (!scanner.hasNextLine()) {
-            throw new IllegalStateException(
-                    "Eingabe beendet! Es wurde kein Termin erstellt.");
-        }
-        return scanner.nextLine().strip();
-    }
-
 }
-
