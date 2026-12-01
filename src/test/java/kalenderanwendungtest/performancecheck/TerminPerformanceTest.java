@@ -1,5 +1,5 @@
 
-package kalenderanwendungtest.PerformanceCheck;
+package kalenderanwendungtest.performancecheck;
 
 import kalenderanwendung.appointment_management.Termin;
 import kalenderanwendung.domaenen.kalender.KalenderEntity;
