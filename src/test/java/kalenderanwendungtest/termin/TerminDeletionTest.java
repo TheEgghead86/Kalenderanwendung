@@ -59,6 +59,11 @@ public class TerminDeletionTest {
                     "Yamada",
                     "DasIstEineMail@mail.com");
         }
+        if (!userService.checkIfUserExists("anna@test.com")) {
+            userService.erstelleUserMitKalender("Anna",
+                    "Tester",
+                    "anna@test.com");
+        }
     }
 
     @Configuration

@@ -3,7 +3,9 @@ package kalenderanwendung.controller;
 import kalenderanwendung.appointment_management.Termin;
 import kalenderanwendung.appointment_management.TerminCreation;
 import kalenderanwendung.appointment_management.TerminAenderung;
+import kalenderanwendung.appointment_management.TerminEingabe;
 import kalenderanwendung.domaenen.termin.TerminUpdateException;
+import kalenderanwendung.domaenen.terminteilnehmerentity.TerminTeilnehmerService;
 import kalenderanwendung.domaenen.kalender.KalenderEntity;
 import kalenderanwendung.domaenen.kalender.KalenderRepository;
 import kalenderanwendung.domaenen.termin.TerminService;
@@ -36,19 +38,22 @@ public class CliController {
     private final UserService userService;
     private final TerminService terminService;
     private final KalenderRepository kalenderRepository;
+    private final TerminTeilnehmerService terminTeilnehmerService;
 
     public CliController(
             UserInterface userInterface,
             DataBaseControl dataBaseControl,
             UserService userService,
             TerminService terminService,
-            KalenderRepository kalenderRepository) {
+            KalenderRepository kalenderRepository,
+            TerminTeilnehmerService terminTeilnehmerService) {
 
         this.userInterface = userInterface;
         this.dataBaseControl = dataBaseControl;
         this.userService = userService;
         this.terminService = terminService;
         this.kalenderRepository = kalenderRepository;
+        this.terminTeilnehmerService = terminTeilnehmerService;
     }
 
     private void pause(Scanner scanner) {
@@ -232,7 +237,9 @@ public class CliController {
 
                 System.out.println("=== Kalender anzeigen ===");
                 System.out.println();
-                userInterface.zeigeTermineVonNutzerAn(benutzerId);
+                userInterface.zeigeTermine(
+                        terminService.findeKalenderTermine(benutzerId),
+                        benutzerId);
 
                 pause(scanner);
 
@@ -363,9 +370,10 @@ public class CliController {
                 UserInterface.clearScreen();
 
                 try {
+                    Integer ownerId = benutzer.getId();
                     List<Termin> termine = terminService
-                            .findeTermine(benutzer.getId());
-                    userInterface.zeigeTermine(termine);
+                            .findeKalenderTermine(ownerId);
+                    userInterface.zeigeTermine(termine, ownerId);
 
                     System.out.print("Termin-ID zum Ändern: ");
                     if (!scanner.hasNextLine()) {
@@ -375,14 +383,30 @@ public class CliController {
                     Integer terminId = Integer.valueOf(
                             scanner.nextLine().strip());
 
-                    Termin aktuell = terminService.findeTermin(
-                            terminId, benutzer.getId());
+                    Termin aktuell = termine.stream()
+                            .filter(termin -> terminId.equals(termin.getId()))
+                            .findFirst()
+                            .orElseThrow(() -> new IllegalArgumentException(
+                                    "Der Termin ist nicht in deinem Kalender vorhanden."));
                     userInterface.zeigeTermin(aktuell);
 
+                    if (!ownerId.equals(aktuell.getTerminOwnerId())) {
+                        boolean entfernen = TerminEingabe.ganztaegig(scanner,
+                                "Eigene Teilnahme entfernen? (j/n): ", false,
+                                "Eingabe beendet.");
+                        if (entfernen) {
+                            terminService.entferneEigeneTeilnahme(ownerId, terminId);
+                            System.out.println("Deine Teilnahme wurde entfernt.");
+                        }
+                        break;
+                    }
+
                     Termin geaendert = new TerminAenderung()
-                            .aendere(scanner, aktuell);
+                            .aendere(scanner, aktuell,
+                                    teilnehmer -> terminTeilnehmerService.pruefeTeilnehmer(
+                                            teilnehmer, ownerId));
                     terminService.aendereTermin(
-                            benutzer.getId(),
+                            ownerId,
                             terminId, geaendert);
                     System.out.println(
                             "Termin wurde erfolgreich aktualisiert.");
@@ -455,8 +479,9 @@ public class CliController {
 
         try {
 
-            Termin termin =
-                    new TerminCreation().create(scanner, username);
+            Termin termin = new TerminCreation().create(scanner, username,
+                    teilnehmer -> terminTeilnehmerService.pruefeTeilnehmer(
+                            teilnehmer, benutzerId));
 
             terminService.speichereTermin(kalenderId, termin);
 

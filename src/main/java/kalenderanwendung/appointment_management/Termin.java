@@ -13,6 +13,7 @@ public class Termin{
     private LocalDate date;
     private String notiz;
     private String terminOwner;
+    private Integer terminOwnerId;
     private LocalDateTime begin;
     private LocalDateTime end;
     private boolean ganztaegig = false;
@@ -53,6 +54,14 @@ public class Termin{
 
     public String getTerminOwner() {
         return terminOwner;
+    }
+
+    public Integer getTerminOwnerId() {
+        return terminOwnerId;
+    }
+
+    public void setTerminOwnerId(Integer terminOwnerId) {
+        this.terminOwnerId = terminOwnerId;
     }
 
     public LocalDateTime getBegin() {

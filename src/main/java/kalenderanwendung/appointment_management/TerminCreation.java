@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Scanner;
+import java.util.function.Consumer;
 
 public class TerminCreation {
 
@@ -11,6 +12,11 @@ public class TerminCreation {
             "Eingabe beendet! Es wurde kein Termin erstellt.";
 
     public Termin create(Scanner scanner, String terminOwner) {
+        return create(scanner, terminOwner, teilnehmer -> { });
+    }
+
+    public Termin create(Scanner scanner, String terminOwner,
+                         Consumer<List<String>> teilnehmerPruefung) {
 
         //ist ein TerminOwner vorhanden
         if (terminOwner == null || terminOwner.isBlank()) {
@@ -43,9 +49,9 @@ public class TerminCreation {
 
         String beschreibung = TerminEingabe.line(
                 scanner, "Beschreibung (optional): ");
-        String eingabe = TerminEingabe.line(
-                scanner, "Teilnehmer, durch Komma getrennt (optional): ");
-        List<String> teilnehmer = TerminEingabe.teileTeilnehmer(eingabe);
+        List<String> teilnehmer = TerminEingabe.teilnehmerMitPruefung(
+                scanner, "Teilnehmer, durch Komma getrennt (optional): ",
+                null, EOF, teilnehmerPruefung);
 
         System.out.println("Terminobjekt wird erstellt: " + titel);
 

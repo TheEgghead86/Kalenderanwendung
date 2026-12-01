@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -20,6 +20,22 @@ public class TerminTeilnehmerService {
 
     public TerminTeilnehmerService(UserRepository userRepository) {
         this.userRepository = userRepository;
+    }
+
+    public void pruefeTeilnehmer(List<?> namen) {
+        findeTeilnehmer(namen);
+    }
+
+    public void pruefeTeilnehmer(List<?> namen, Integer ownerId) {
+        pruefeBesitzer(findeTeilnehmer(namen), ownerId);
+    }
+
+    private void pruefeBesitzer(Map<Integer, UserEntity> teilnehmer, Integer ownerId) {
+        if (ownerId != null && teilnehmer.containsKey(ownerId)) {
+            throw new IllegalArgumentException(
+                    "Der Besitzer ist bereits am Termin beteiligt und darf nicht zusätzlich "
+                            + "als Teilnehmer eingetragen werden.");
+        }
     }
 
     public void syncTeilnehmer(TerminEntity termin, List<?> namen) {
@@ -39,22 +55,12 @@ public class TerminTeilnehmerService {
             }
         }
 
-        Set<Integer> gewuenscht = new LinkedHashSet<>();
-        Map<Integer, UserEntity> userById = new HashMap<>();
-        List<?> eingaben = namen == null ? List.of() : namen;
-        for (Object name : eingaben) {
-            String vorname = String.valueOf(name).strip();
-            if (vorname.isEmpty()) {
-                continue;
-            }
-            UserEntity user = userRepository.findByVorname(vorname);
-            if (user == null) {
-                throw new IllegalArgumentException(
-                        "Der Teilnehmer '" + vorname + "' wurde nicht gefunden.");
-            }
-            gewuenscht.add(user.getId());
-            userById.put(user.getId(), user);
+        Map<Integer, UserEntity> userById = findeTeilnehmer(namen);
+        if (termin.getKalenderEntity() != null
+                && termin.getKalenderEntity().getUserEntity() != null) {
+            pruefeBesitzer(userById, termin.getKalenderEntity().getUserEntity().getId());
         }
+        Set<Integer> gewuenscht = userById.keySet();
 
         // Die gemanagte Collection wird in-place geändert, damit orphanRemoval greift.
         aktuelle.removeIf(teilnahme -> teilnahme.getUserEntity() == null
@@ -69,5 +75,23 @@ public class TerminTeilnehmerService {
                 aktuelle.add(neu);
             }
         }
+    }
+
+    private Map<Integer, UserEntity> findeTeilnehmer(List<?> namen) {
+        Map<Integer, UserEntity> userById = new LinkedHashMap<>();
+        List<?> eingaben = namen == null ? List.of() : namen;
+        for (Object name : eingaben) {
+            String vorname = String.valueOf(name).strip();
+            if (vorname.isEmpty()) {
+                continue;
+            }
+            UserEntity user = userRepository.findByVorname(vorname);
+            if (user == null) {
+                throw new IllegalArgumentException(
+                        "Der Teilnehmer '" + vorname + "' wurde nicht gefunden.");
+            }
+            userById.put(user.getId(), user);
+        }
+        return userById;
     }
 }

@@ -21,6 +21,16 @@ public interface TerminRepository extends JpaRepository<TerminEntity, Integer> {
     @Query("DELETE FROM TerminEntity t WHERE t.istGeloescht = true AND t.istGeloeschtAm < :cutoffDate")
     void loescheAlteTermineendgueltigNachDreizigTage(@Param("cutoffDate") LocalDateTime cutoffDate);
 
+    @Modifying
+    @Query("""
+        DELETE FROM TerminTeilnehmerEntity tt
+        WHERE tt.terminEntity.id IN (
+            SELECT t.id FROM TerminEntity t
+            WHERE t.istGeloescht = true AND t.istGeloeschtAm < :cutoffDate
+        )
+        """)
+    void loescheTeilnehmerAlterTermine(@Param("cutoffDate") LocalDateTime cutoffDate);
+
     @Query("SELECT t FROM TerminEntity t WHERE CAST(t.anfang AS LocalDate) = :tag AND t.istGeloescht = false")
     List<TerminEntity> findByKalenderByTag(@Param("tag") LocalDate tag);
 
@@ -45,4 +55,9 @@ public interface TerminRepository extends JpaRepository<TerminEntity, Integer> {
         ORDER BY t.anfang ASC
         """)
     List<TerminEntity> findByKalenderEntity_IdOrderByAnfangAsc(@Param("kalenderId") Integer kalenderId);
+
+    @Query("SELECT DISTINCT t FROM TerminEntity t LEFT JOIN t.teilnehmerListe p "
+            + "WHERE t.istGeloescht = false AND (t.kalenderEntity.userEntity.id = :userId "
+            + "OR p.userEntity.id = :userId) ORDER BY t.anfang ASC")
+    List<TerminEntity> findeKalenderTermine(@Param("userId") Integer userId);
 }

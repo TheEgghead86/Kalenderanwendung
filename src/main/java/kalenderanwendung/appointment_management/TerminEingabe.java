@@ -11,6 +11,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
+import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -144,6 +145,24 @@ public final class TerminEingabe {
             }
         }
         return List.copyOf(teilnehmer);
+    }
+
+    /** Fragt bei unbekannten Teilnehmern nur die Teilnehmerliste erneut ab. */
+    public static List<String> teilnehmerMitPruefung(Scanner scanner, String frage,
+                                                     List<?> standard,
+                                                     String fehlerMeldung,
+                                                     Consumer<List<String>> pruefung) {
+        while (true) {
+            List<String> teilnehmer = teilnehmerMitStandard(
+                    scanner, frage, standard, fehlerMeldung);
+            try {
+                pruefung.accept(teilnehmer);
+                return teilnehmer;
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+                System.out.println("Bitte die Teilnehmer erneut eingeben.");
+            }
+        }
     }
 
     /** Aktuelles Datum mit der nächsten vollen Stunde. */

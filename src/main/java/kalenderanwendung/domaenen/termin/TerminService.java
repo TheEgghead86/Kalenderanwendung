@@ -56,8 +56,19 @@ public class TerminService {
         entity.setAnfang(Timestamp.valueOf(termin.getBegin()));
         entity.setEnde(Timestamp.valueOf(termin.getEnd()));
         entity.setIstGanztaegig(termin.isGanztaegig());
+        terminTeilnehmerService.syncTeilnehmer(entity, termin.getTeilnehmer());
 
         return terminRepository.save(entity);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Termin> findeKalenderTermine(Integer userId) {
+        if (userId == null) {
+            throw new IllegalArgumentException("Die Benutzer-ID darf nicht null sein.");
+        }
+        return terminRepository.findeKalenderTermine(userId).stream()
+                .map(TerminMapper::zuTermin)
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -79,6 +90,27 @@ public class TerminService {
     @Transactional(readOnly = true)
     public Termin findeTermin(Integer terminId, Integer userId) {
         return TerminMapper.zuTermin(findeTerminEntity(terminId, userId));
+    }
+
+    @Transactional
+    public void entferneEigeneTeilnahme(Integer userId, Integer terminId) {
+        if (userId == null || terminId == null) {
+            throw new IllegalArgumentException("Benutzer-ID und Termin-ID sind erforderlich.");
+        }
+        TerminEntity termin = terminRepository.findById(terminId)
+                .orElseThrow(() -> new IllegalArgumentException("Der Termin wurde nicht gefunden."));
+        if (termin.getKalenderEntity() != null
+                && termin.getKalenderEntity().getUserEntity() != null
+                && userId.equals(termin.getKalenderEntity().getUserEntity().getId())) {
+            throw new IllegalArgumentException("Der Besitzer kann seine Teilnahme nicht entfernen.");
+        }
+        if (termin.getTeilnehmerListe() == null
+                || !termin.getTeilnehmerListe().removeIf(teilnahme ->
+                        teilnahme.getUserEntity() != null
+                                && userId.equals(teilnahme.getUserEntity().getId()))) {
+            throw new IllegalArgumentException("Du bist kein Teilnehmer dieses Termins.");
+        }
+        terminRepository.saveAndFlush(termin);
     }
 
     /**

@@ -24,6 +24,7 @@ public class TerminCleanUpService {
     public void cleanupDeletedAppointments() {
         LocalDateTime cutoffDate = LocalDateTime.now().minusDays(30);
 
+        terminRepository.loescheTeilnehmerAlterTermine(cutoffDate);
         terminRepository.loescheAlteTermineendgueltigNachDreizigTage(cutoffDate);
 
         logger.info("Alte Termine vor dem {} wurden endgültig gelöscht.",  cutoffDate);

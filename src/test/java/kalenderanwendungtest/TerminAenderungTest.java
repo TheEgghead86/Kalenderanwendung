@@ -68,6 +68,34 @@ class TerminAenderungTest {
         return ausgabe.toString(StandardCharsets.UTF_8);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"Ben, Cem", ""})
+    void fragtUnbekannteTeilnehmerErneutUndBehaeltDieAenderungen(String korrigiert) {
+        String input = String.join("\n", "Neuer Titel", "n", "", "", "Neue Notiz",
+                "Unbekannt", korrigiert, "MENUE") + "\n";
+        try (Scanner scanner = new Scanner(input)) {
+            Termin aktuell = aktuellerTermin();
+            Termin ergebnis = aenderung.aendere(scanner, aktuell, teilnehmer -> {
+                if (teilnehmer.contains("Unbekannt")) {
+                    throw new IllegalArgumentException("Teilnehmer nicht gefunden.");
+                }
+            });
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals("Neuer Titel", ergebnis.getTitel()),
+                    () -> Assertions.assertEquals("Neue Notiz", ergebnis.getNotiz()),
+                    () -> Assertions.assertEquals(BEGINN, ergebnis.getBegin()),
+                    () -> Assertions.assertEquals(ENDE, ergebnis.getEnd()),
+                    () -> Assertions.assertEquals(42, ergebnis.getId()),
+                    () -> Assertions.assertEquals(korrigiert.isEmpty()
+                            ? List.of("Anna") : List.of("Ben", "Cem"), ergebnis.getTeilnehmer()),
+                    () -> Assertions.assertEquals(List.of("Anna"), aktuell.getTeilnehmer()),
+                    () -> Assertions.assertTrue(ausgabeText().contains(
+                            "Bitte die Teilnehmer erneut eingeben.")),
+                    () -> Assertions.assertEquals("MENUE", scanner.nextLine()));
+        }
+    }
+
     @Test
     void leereEingabenBehaltenDieUebrigenAltenWerte() {
         Termin ergebnis = aendern("", "n", "12.11.2026 10:00", "", "", "");

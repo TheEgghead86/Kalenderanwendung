@@ -72,6 +72,33 @@ class TerminCreationTest {
         return TerminEingabe.FORMAT.format(LocalDate.now().plusDays(1).atTime(18, 0));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"Anna, Ben", ""})
+    void fragtUnbekannteTeilnehmerErneutOhneAndereDatenZuVerlieren(String korrigiert) {
+        try (Scanner scanner = new Scanner(eingabe("Besprechung", "n",
+                "25.11.26 9", "10", "Raum 2", "Anna, Unbekannt",
+                "Unbekannt", korrigiert, "MENUE"))) {
+            Termin termin = creation.create(scanner, "Besitzer", teilnehmer -> {
+                if (teilnehmer.contains("Unbekannt")) {
+                    throw new IllegalArgumentException("Teilnehmer nicht gefunden.");
+                }
+            });
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals("Besprechung", termin.getTitel()),
+                    () -> Assertions.assertEquals("Raum 2", termin.getNotiz()),
+                    () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 25, 9, 0),
+                            termin.getBegin()),
+                    () -> Assertions.assertEquals(LocalDateTime.of(2026, 11, 25, 10, 0),
+                            termin.getEnd()),
+                    () -> Assertions.assertEquals(TerminEingabe.teileTeilnehmer(korrigiert),
+                            termin.getTeilnehmer()),
+                    () -> Assertions.assertTrue(ausgabeText().contains(
+                            "Bitte die Teilnehmer erneut eingeben.")),
+                    () -> Assertions.assertEquals("MENUE", scanner.nextLine()));
+        }
+    }
+
     @Test
     void uebernimmtAlleEingegebenenDaten() {
         Termin termin = erstellen("Besprechung", "n", morgenVormittag(), morgenAbend(), "Raum 2", "Anna, Ben");
