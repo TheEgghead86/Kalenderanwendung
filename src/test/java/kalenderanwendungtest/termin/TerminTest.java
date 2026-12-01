@@ -1,4 +1,4 @@
-package kalenderanwendungtest;
+package kalenderanwendungtest.termin;
 
 import kalenderanwendung.appointment_management.Termin;
 import org.junit.jupiter.api.Assertions;

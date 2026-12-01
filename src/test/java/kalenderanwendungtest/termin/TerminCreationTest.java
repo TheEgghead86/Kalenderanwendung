@@ -1,4 +1,4 @@
-package kalenderanwendungtest;
+package kalenderanwendungtest.termin;
 
 import kalenderanwendung.appointment_management.Termin;
 import kalenderanwendung.appointment_management.TerminCreation;
@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.parallel.ResourceLock;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EmptySource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -27,6 +28,8 @@ import java.util.Scanner;
 @ResourceLock("SYSTEM_OUT")
 @Timeout(5)
 class TerminCreationTest {
+    private static final String BEGINN = "12.11.2026 10:00";
+    private static final String ENDE = "12.11.2026 11:00";
 
     private final TerminCreation creation = new TerminCreation();
     private PrintStream originalOut;
@@ -367,6 +370,102 @@ class TerminCreationTest {
                     () -> Assertions.assertTrue(zweiter.isGanztaegig()),
                     () -> Assertions.assertEquals(List.of("Anna"), erster.getTeilnehmer()),
                     () -> Assertions.assertEquals(List.of("Ben"), zweiter.getTeilnehmer()));
+        }
+    }
+
+    @Test
+    void akzeptiertTitelErstNachMehrerenLeerenVersuchen() {
+        Termin t = erstellen("", " ", "\t", "Titel", "n", BEGINN, ENDE, "", "");
+        Assertions.assertEquals("Titel", t.getTitel());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "kein Datum", "2026-11-12 10:00", "12/11/2026 10:00",
+            "31.04.2026 10:00",
+            "29.02.2026 10:00", "00.11.2026 10:00", "12.00.2026 10:00",
+            "12.13.2026 10:00", "12.11.2026 24:00", "12.11.2026 10:60"
+    })
+    void fragtNachUngueltigemBeginnErneut(String ungueltig) {
+        Termin t = erstellen("Titel", "n", ungueltig, BEGINN, ENDE, "", "");
+        Assertions.assertEquals(LocalDateTime.of(2026, 11, 12, 10, 0), t.getBegin());
+        Assertions.assertTrue(ausgabeText().contains("Ungültiger Zeitpunkt."));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"12.11.2026 10:00", "12.11.2026 09:59", "11.11.2026 23:59"})
+    void fragtBeiEndeVorOderGleichBeginnErneut(String zuFrueh) {
+        Termin t = erstellen("Titel", "n", BEGINN, zuFrueh, ENDE, "", "");
+        Assertions.assertEquals(LocalDateTime.of(2026, 11, 12, 11, 0), t.getEnd());
+        Assertions.assertTrue(ausgabeText().contains("Das Ende muss nach dem Beginn liegen."));
+    }
+
+    @Test
+    void verarbeitetGemischteFehleingabenBisZumGueltigenZeitraum() {
+        Termin t = erstellen("Titel", "n", "falsch", "31.02.2026 10:00", BEGINN,
+                "falsch", BEGINN, "12.11.2026 09:00", ENDE, "", "");
+        Assertions.assertTrue(t.getEnd().isAfter(t.getBegin()));
+        Assertions.assertEquals(LocalDateTime.of(2026, 11, 12, 11, 0), t.getEnd());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "28.02.2028 23:59,29.02.2028 00:00,2028-02-28T23:59,2028-02-29T00:00",
+            "29.02.2028 10:00,29.02.2028 11:00,2028-02-29T10:00,2028-02-29T11:00",
+            "31.12.2026 23:59,01.01.2027 00:00,2026-12-31T23:59,2027-01-01T00:00",
+            "30.04.2026 23:59,01.05.2026 00:00,2026-04-30T23:59,2026-05-01T00:00",
+            "12.11.2026 10:00,12.11.2026 10:01,2026-11-12T10:00,2026-11-12T10:01"
+    })
+    void akzeptiertGueltigeGrenzzeiten(String beginn, String ende, String erwartetBegin, String erwartetEnde) {
+        Termin t = erstellen("Titel", "n", beginn, ende, "", "");
+        Assertions.assertEquals(LocalDateTime.parse(erwartetBegin), t.getBegin());
+        Assertions.assertEquals(LocalDateTime.parse(erwartetEnde), t.getEnd());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " ", "\t", "\u2003"})
+    void erlaubtLeereBeschreibung(String beschreibung) {
+        Assertions.assertEquals("", erstellen("Titel", "n", BEGINN, ENDE, beschreibung, "").getNotiz());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " ", ",", ",,,", " , , \t,"})
+    void erzeugtBeiLeererTeilnehmereingabeEineLeereListe(String namen) {
+        Assertions.assertTrue(erstellen("Titel", "n", BEGINN, ENDE, "", namen).getTeilnehmer().isEmpty());
+    }
+
+    @Test
+    void entferntLeereTeilnehmerUndWhitespace() {
+        Termin t = erstellen("Titel", "n", BEGINN, ENDE, "", ", Anna, , Ben ,\t, Cem,,");
+        Assertions.assertEquals(List.of("Anna", "Ben", "Cem"), t.getTeilnehmer());
+    }
+
+    @Test
+    void behaeltTeilnehmerreihenfolgeUndDoppelteNamenBei() {
+        Termin t = erstellen("Titel", "n", BEGINN, ENDE, "", "Ben,Anna,Ben");
+        Assertions.assertEquals(List.of("Ben", "Anna", "Ben"), t.getTeilnehmer());
+    }
+
+    @Test
+    void uebernimmtUmlauteUndMehrteiligeNamen() {
+        Termin t = erstellen("Ärztliche Rücksprache", "n", BEGINN, ENDE,
+                "Grüße aus Köln", "Jörg Müller, Zoë Weiß");
+        Assertions.assertEquals("Ärztliche Rücksprache", t.getTitel());
+        Assertions.assertEquals("Grüße aus Köln", t.getNotiz());
+        Assertions.assertEquals(List.of("Jörg Müller", "Zoë Weiß"), t.getTeilnehmer());
+    }
+
+    @Test
+    void teilnehmerlisteIstUnveraenderbar() {
+        Termin t = erstellen("Titel", "n", BEGINN, ENDE, "", "Anna");
+        Assertions.assertThrows(UnsupportedOperationException.class, () -> t.getTeilnehmer().clear());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"\n", "Titel\nn\nfalsch\n", "Titel\nn\n12.11.2026 10:00\n12.11.2026 10:00\n"})
+    void brichtAuchBeiEingabeendeNachFehleingabeAb(String input) {
+        try (Scanner scanner = new Scanner(input)) {
+            Assertions.assertThrows(IllegalStateException.class, () -> creation.create(scanner, "Besitzer"));
         }
     }
 }

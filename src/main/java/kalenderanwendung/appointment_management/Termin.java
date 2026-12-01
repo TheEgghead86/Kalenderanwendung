@@ -9,6 +9,7 @@ public class Termin{
     // Wird über die bestehende Konstruktor-/Setter-Schnittstelle geschrieben, derzeit nicht gelesen.
     @SuppressWarnings("PMD.UnusedPrivateField")
     private String dateUnformat;
+
     private LocalDate date;
     private String notiz;
     private String terminOwner;

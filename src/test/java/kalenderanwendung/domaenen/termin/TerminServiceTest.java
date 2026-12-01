@@ -333,6 +333,18 @@ class TerminServiceTest {
     }
 
     @Test
+    void geloeschterTerminKannNichtAngezeigtOderGeaendertWerden() {
+        ReflectionTestUtils.setField(entity, "istGeloescht", true);
+        when(terminRepository.findById(100)).thenReturn(Optional.of(entity));
+
+        Assertions.assertThrows(IllegalArgumentException.class,
+                () -> service.findeTermin(100, 10));
+        Assertions.assertThrows(TerminUpdateException.class,
+                () -> service.aendereTermin(10, 100, aenderung()));
+        verify(terminRepository, never()).saveAndFlush(any(TerminEntity.class));
+    }
+
+    @Test
     void findeTerminMeldetFehlendenTermin() {
         when(terminRepository.findById(404)).thenReturn(Optional.empty());
 
