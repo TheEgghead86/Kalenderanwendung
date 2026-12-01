@@ -1,8 +1,8 @@
-package kalenderanwendungtest;
+package kalenderanwendungtest.termin;
 
 import kalenderanwendung.appointment_management.Termin;
-import kalenderanwendung.appointment_management.TerminAenderung;
-import kalenderanwendung.appointment_management.TerminEingabe;
+import kalenderanwendung.ui.termin.TerminAenderung;
+import kalenderanwendung.ui.termin.TerminEingabe;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

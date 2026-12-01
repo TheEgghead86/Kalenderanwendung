@@ -18,7 +18,6 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
-import java.util.Optional;
 import java.util.Scanner;
 
 @Component
@@ -37,43 +36,8 @@ public class UserInterface {
         this.csvExportService = csvExportService;
     }
 
-    @SuppressWarnings("PMD.SystemPrintln")
-    public static void clearScreen() {
-        logger.trace("Konsolenbildschirm geleert.");
-        System.out.print("\033[H\033[2J\033[3J");
-        System.out.flush();
-    }
-
-    @SuppressWarnings("PMD.SystemPrintln")
-    public static void hauptFenster(String username) {
-        clearScreen();
-        logger.debug("Hauptmenü geöffnet für Benutzer '{}'.", username);
-        System.out.println("=== Kalender Anwendung ===");
-        System.out.println("Hallo " + username);
-        System.out.println();
-        System.out.println("  1. Kalender anzeigen");
-        System.out.println("  2. Kalender bearbeiten");
-        System.out.println("  3. Logout");
-        System.out.println("  4. Kalender als CSV Exportieren");
-        System.out.println("  5. Beenden");
-        System.out.println();
-    }
-
-    @SuppressWarnings("PMD.SystemPrintln")
-    public static void kalenderBearbeiten() {
-        clearScreen();
-        logger.debug("Menü 'Kalender bearbeiten' geöffnet.");
-        System.out.println("=== Kalender bearbeiten ===");
-        System.out.println();
-        System.out.println("  1. Termin erstellen");
-        System.out.println("  2. Termin löschen");
-        System.out.println("  3. Termin anpassen");
-        System.out.println();
-    }
-
-    @SuppressWarnings("PMD.SystemPrintln")
     public UserEntity benutzerAnmelden(Scanner scanner) {
-        clearScreen();
+        MenueAnzeige.clearScreen();
         logger.debug("Login-Dialog gestartet.");
         System.out.println("=== Login ===");
         String meldung = null;
@@ -98,7 +62,6 @@ public class UserInterface {
         }
     }
 
-    @SuppressWarnings("PMD.SystemPrintln")
     public void loescheTerminAusKonsolenEingabe(Scanner scanner, UserEntity aktuellerBenutzer) {
         if (aktuellerBenutzer == null || aktuellerBenutzer.getId() == null) {
             logger.warn("Termin-Löschen abgebrochen: Kein gültiger Benutzer angemeldet.");
@@ -107,161 +70,117 @@ public class UserInterface {
         }
 
         Integer benutzerId = aktuellerBenutzer.getId();
+
         logger.debug("Dialog 'Termin löschen' gestartet für Benutzer ID={}.", benutzerId);
         System.out.println("--- Termin löschen ---");
-        System.out.println("An welchem Tag liegt der Termin? (Format: dd.MM.yyyy, z.B. 01.06.2026):");
-        String datumInput = scanner.nextLine();
-        String trimmedDatum = datumInput.trim();
+        System.out.println("An welchem Tag liegt der Termin? (Format: dd.MM.yyyy):");
+
+        String datumInput = scanner.nextLine().trim();
 
         try {
-            LocalDate tag = LocalDate.parse(trimmedDatum, DATUM_FORMATTER);
-            logger.debug("Suche Termine für Benutzer ID={} am Datum {}.", benutzerId, tag);
-            System.out.println("Hole Termine für den " + tag + "...");
+            LocalDate tag = LocalDate.parse(datumInput, DATUM_FORMATTER);
 
-            List<TerminEntity> termineAmTag = terminService.getTermineFuerBenutzerUndDatum(benutzerId, tag);
-            int anzahlTermine = termineAmTag.size();
-            logger.debug("{} Termin(e) für Benutzer ID={} am Datum {} gefunden.", anzahlTermine, benutzerId, tag);
+            List<TerminEntity> termine = terminService.getTermineFuerBenutzerUndDatum(benutzerId, tag);
 
-            if (termineAmTag.isEmpty()) {
+            if (termine.isEmpty()) {
                 logger.info("Keine Termine für Benutzer ID={} am Datum {} gefunden.", benutzerId, tag);
-                System.out.println("An diesem Tag wurden in deinem Kalender keine Termine gefunden.");
+                System.out.println("An diesem Tag wurden keine Termine gefunden.");
                 return;
             }
 
-            System.out.println("\nBitte wähle den zu löschenden Termin aus:");
-            for (int i = 0; i < anzahlTermine; i++) {
-                TerminEntity t = termineAmTag.get(i);
-                System.out.println("[" + (i + 1) + "] " + t.getTitel() + " (Start: " + t.getAnfang() + ")");
-            }
+            TerminEntity gewaehlterTermin = waehleTerminAus(scanner, termine);
 
-            System.out.print("\nEingabe (Nummer): ");
-            String auswahlInput = scanner.nextLine();
-            String trimmedAuswahl = auswahlInput.trim();
-            int auswahlIndex = Integer.parseInt(trimmedAuswahl) - 1;
-
-            if (auswahlIndex < 0 || auswahlIndex >= anzahlTermine) {
-                logger.warn("Ungültige Termin-Auswahl '{}' für Benutzer ID={} und Datum {} (Anzahl={}).",
-                        trimmedAuswahl, benutzerId, tag, anzahlTermine);
-                System.out.println("Fehler: Ungültige Auswahl. Bitte wähle eine Nummer aus der Liste.");
+            if (gewaehlterTermin == null) {
                 return;
             }
 
-            TerminEntity gewaehlterTermin = termineAmTag.get(auswahlIndex);
-            Integer terminId = gewaehlterTermin.getId();
-            String titel = gewaehlterTermin.getTitel();
+            terminService.historisiereTerminFuerBenutzer(gewaehlterTermin.getId(), benutzerId);
 
-            terminService.historisiereTerminFuerBenutzer(terminId, benutzerId);
+            logger.info("Termin ID={} ('{}') für Benutzer ID={} erfolgreich gelöscht.",
+                    gewaehlterTermin.getId(), gewaehlterTermin.getTitel(), benutzerId);
 
-            logger.info("Termin ID={} ('{}') für Benutzer ID={} erfolgreich gelöscht.", terminId, titel, benutzerId);
-            System.out.println("Erfolg: Der Termin \"" + titel + "\" wurde geloescht.");
+            System.out.println("Erfolg: Der Termin \"" + gewaehlterTermin.getTitel() + "\" wurde gelöscht.");
 
-        } catch (TerminNotFoundException e) {
-            String fehlerGrund = e.getMessage();
-            logger.warn("Termin beim Löschen nicht gefunden oder nicht berechtigt (Benutzer ID={}, Eingabe='{}'): {}",
-                    benutzerId, trimmedDatum, fehlerGrund);
-            System.out.println("Fachlicher Fehler " + fehlerGrund);
         } catch (DateTimeParseException e) {
-            logger.warn("Ungültiges Datumsformat beim Termin-Löschen: '{}'.", trimmedDatum, e);
-            System.out.println("Fehler: Das Datumsformat war ungültig. Bitte nutze exakt dd.MM.yyyy.");
+            logger.warn("Ungültiges Datumsformat beim Termin-Löschen: '{}'.", datumInput);
+            System.out.println("Fehler: Bitte nutze das Datumsformat dd.MM.yyyy.");
+
         } catch (NumberFormatException e) {
             logger.warn("Ungültige Zahlenangabe bei der Termin-Auswahl.", e);
             System.out.println("Fehler: Bitte gib eine gültige Zahl ein.");
+
+        } catch (TerminNotFoundException e) {
+            logger.warn("Termin nicht gefunden oder keine Berechtigung: {}", e.getMessage());
+            System.out.println("Fehler: " + e.getMessage());
+
         } catch (IllegalArgumentException e) {
-            String fehlerGrund = e.getMessage();
-            logger.error("Fehler beim Löschen eines Termins (Benutzer ID={}, Eingabe='{}'): {}",
-                    benutzerId, trimmedDatum, fehlerGrund, e);
-            System.out.println("Fehler beim Löschen: " + fehlerGrund);
+            logger.error("Fehler beim Löschen eines Termins: {}", e.getMessage(), e);
+            System.out.println("Fehler beim Löschen: " + e.getMessage());
         }
     }
 
-    @SuppressWarnings("PMD.SystemPrintln")
-    public void zeigeTermineVonNutzerAn(Integer aktuellerBenutzer) {
 
-        if (aktuellerBenutzer == null) {
-            logger.warn("Terminübersicht abgebrochen: Keine Benutzer-ID vorhanden.");
-            System.out.println("Fehler: Kein Benutzer angemeldet.");
-            return;
-        }
+    private TerminEntity waehleTerminAus(Scanner scanner, List<TerminEntity> termine) {
+        MenueAnzeige.clearScreen();
+        while (true) {
+            System.out.println("\nBitte wähle den zu löschenden Termin aus (0 = Abbrechen):");
 
-        logger.debug("Suche Termine für Benutzer ID={}", aktuellerBenutzer);
+            for (int i = 0; i < termine.size(); i++) {
+                TerminEntity termin = termine.get(i);
 
-        List<TerminEntity> termine =
-                terminService.getTermineFuerBenutzer(aktuellerBenutzer);
+                System.out.println("[" + (i + 1) + "] "
+                        + termin.getTitel()
+                        + " (Start: " + termin.getAnfang() + ")");
+            }
 
-        logger.debug("Termine für Benutzer ID={} gefunden.", aktuellerBenutzer);
+            System.out.print("\nEingabe (Nummer): ");
+            String eingabe = scanner.nextLine().trim();
 
-        if (termine.isEmpty()) {
-            logger.info("Keine Termine für Benutzer ID={} gefunden.",
-                    aktuellerBenutzer);
-            System.out.println("In deinem Kalender wurden keine Termine gefunden.");
-            return;
-        }
+            int nummer;
+            try {
+                nummer = Integer.parseInt(eingabe);
+            } catch (NumberFormatException e) {
+                logger.warn("Ungültige Termin-Auswahl (keine Zahl): {}", eingabe);
+                System.out.println("Fehler: Bitte gib eine gültige Nummer ein.");
+                nummer = -1;
+            }
 
-        System.out.println("\n== Terminübersicht ==");
+            if (nummer == 0) {
+                return null;
+            }
 
-        for (int i = 0; i < termine.size(); i++) {
-            TerminEntity termin = termine.get(i);
+            int index = nummer - 1;
+            if (index >= 0 && index < termine.size()) {
+                return termine.get(index);
+            }
 
-            System.out.println(
-                    "[" + (i + 1) + "] "
-                            + termin.getTitel()
-                            + " (Start: " + termin.getAnfang() + ")"
-            );
+            if (nummer != -1) {
+                logger.warn("Ungültige Termin-Auswahl: {}", nummer);
+                System.out.println("Fehler: Bitte wähle eine Nummer zwischen 1 und "
+                        + termine.size() + " oder 0 zum Abbrechen.");
+            }
         }
     }
 
 
 
     public void exportiereKalender(Integer kalenderId) {
-        Path zielDatei = Path.of("/app/export/mein-kalender.csv");
+        Path zielDatei = Path.of("export", "mein-kalender.csv");
 
         try {
             Files.createDirectories(zielDatei.getParent());
             csvExportService.exportiereKalenderAlsCsv(kalenderId, zielDatei);
 
-            Optional.ofNullable(kalenderId).ifPresent(id ->
-                    logger.info(
-                            "Kalender {} erfolgreich exportiert nach {}.",
-                            id,
-                            zielDatei.toAbsolutePath()
-                    )
-            );
+            logger.info("Kalender {} erfolgreich exportiert nach {}.",
+                    kalenderId, zielDatei.toAbsolutePath());
 
             System.out.println("Kalender wurde erfolgreich exportiert.");
             System.out.println("Datei: " + zielDatei.toAbsolutePath());
 
         } catch (IOException e) {
-            Optional.ofNullable(e).ifPresent(exception ->
-                    logger.error(
-                            "CSV-Export für Kalender {} fehlgeschlagen.",
-                            kalenderId,
-                            exception
-                    )
-            );
-
+            logger.error("CSV-Export für Kalender {} fehlgeschlagen.", kalenderId, e);
             System.out.println("Fehler beim CSV-Export: " + e.getMessage());
         }
-    }
-
-
-
-
-    public void zeigeTermine(List<Termin> termine) {
-        if (termine == null || termine.isEmpty()) {
-            System.out.println("Keine Termine vorhanden.");
-            return;
-        }
-        for (Termin termin : termine) {
-            System.out.println(beschreibe(termin));
-        }
-    }
-
-    public void zeigeTermin(Termin termin) {
-        if (termin == null) {
-            System.out.println("Kein Termin gefunden.");
-            return;
-        }
-        System.out.println(beschreibe(termin));
     }
 
     public void zeigeTermine(List<Termin> termine, Integer userId) {
@@ -269,27 +188,26 @@ public class UserInterface {
             System.out.println("Keine Termine vorhanden.");
             return;
         }
+
+
+        boolean einladungenVorhanden = false;
+
         for (Termin termin : termine) {
-            if (userId.equals(termin.getTerminOwnerId())) {
-                zeigeTermin(termin);
+            if (!userId.equals(termin.getTerminOwnerId())) {
+                if (!einladungenVorhanden) {
+                    System.out.println("----------------------------------------");
+                    System.out.println("Eingeladene Termine:");
+                    einladungenVorhanden = true;
+                }
             }
-        }
-        List<Termin> einladungen = termine.stream()
-                .filter(termin -> !userId.equals(termin.getTerminOwnerId())).toList();
-        if (!einladungen.isEmpty()) {
-            System.out.println("----------------------------------------");
-            System.out.println("Eingeladene Termine:");
-            zeigeTermine(einladungen);
+
+            System.out.println(beschreibe(termin));
         }
     }
 
+
     private String beschreibe(Termin termin) {
-        return "ID: " + termin.getId()
-                + " | Titel: " + termin.getTitel()
-                + " | " + (termin.isGanztaegig()
-                        ? "ganztägig am " + termin.getBegin().toLocalDate()
-                        : "Beginn: " + termin.getBegin() + " | Ende: " + termin.getEnd())
-                + " | Owner: " + termin.getTerminOwner();
+        return termin.getTitel() + " (Start: " + termin.getBegin() + ")";
     }
 
 }

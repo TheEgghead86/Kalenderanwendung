@@ -1,4 +1,7 @@
-package kalenderanwendung.appointment_management;
+package kalenderanwendung.ui.termin;
+
+import kalenderanwendung.appointment_management.Termin;
+import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -7,6 +10,7 @@ import java.util.Scanner;
 import java.util.function.Consumer;
 
 /** Erfasst die Änderungen an einem bestehenden Termin. */
+@Component
 public class TerminAenderung {
 
     private static final String EOF =

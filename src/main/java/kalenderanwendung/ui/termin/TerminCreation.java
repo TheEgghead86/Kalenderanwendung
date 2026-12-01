@@ -1,4 +1,7 @@
-package kalenderanwendung.appointment_management;
+package kalenderanwendung.ui.termin;
+
+import kalenderanwendung.appointment_management.Termin;
+import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -6,6 +9,7 @@ import java.util.List;
 import java.util.Scanner;
 import java.util.function.Consumer;
 
+@Component
 public class TerminCreation {
 
     private static final String EOF =
@@ -31,9 +35,9 @@ public class TerminCreation {
                 scanner, "Ganztägig? (j/n): ", false, EOF);
 
         LocalDateTime begin = ganztaegig
-                ? TerminEingabe.begin(scanner, "Beginn: ", null, EOF)
-                : TerminEingabe.zeitpunktMitUhrzeit(scanner,
-                        "Beginn (mit Uhrzeit): ", null, EOF);
+                ? TerminEingabe.datum(scanner, "Beginn (dd.MM.yyyy): ", null, EOF).atStartOfDay()
+                : TerminEingabe.zeitpunktMitUhrzeit(
+                scanner, "Beginn (dd.MM.yyyy. HH:MM): ", null, EOF);
 
         LocalDateTime end;
         if (ganztaegig) {
@@ -44,7 +48,7 @@ public class TerminCreation {
             end = datum.atTime(23, 59);
         } else {
             end = TerminEingabe.zeitpunktMitUhrzeit(scanner,
-                    "Ende (mit Uhrzeit): ", begin, EOF);
+                    "Ende (dd.MM.yyyy. HH:MM): ", begin, EOF);
         }
 
         String beschreibung = TerminEingabe.line(

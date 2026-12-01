@@ -21,6 +21,10 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+import kalenderanwendung.exceptions.TerminUpdateException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.transaction.TestTransaction;
+
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -51,6 +55,8 @@ class DBTests {
     static class DatabaseTestConfiguration {
     }
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
     @Autowired
     private UserRepository userRepository;
     @Autowired
@@ -226,4 +232,105 @@ class DBTests {
 
         Assertions.assertTrue(terminRepository.findById(terminId).isEmpty());
     }
+
+
+
+    @Test
+    void aenderungBeiDatenbankfehlerRolltTerminUndTeilnehmerZurueck() {
+
+        // Ausgangsdaten aus @BeforeEach sichern
+        entityManager.flush();
+
+        TestTransaction.flagForCommit();
+        TestTransaction.end();
+
+        // Ab hier keine Testtransaktion mehr verwenden!
+
+        // Arrange: Zwei Teilnehmer anlegen
+        UserEntity alterTeilnehmer =
+                speichereUser("AlterTeilnehmer-" + UUID.randomUUID());
+
+        UserEntity neuerTeilnehmer =
+                speichereUser("NeuerTeilnehmer-" + UUID.randomUUID());
+
+        // Termin mit ursprünglichem Teilnehmer erstellen
+        Termin ursprungsTermin = new Termin(
+                owner.getVorname(),
+                "Ursprünglicher Termin",
+                BEGINN,
+                ENDE,
+                "Ursprüngliche Beschreibung",
+                List.of(alterTeilnehmer.getVorname())
+        );
+
+        Integer terminId = terminService
+                .speichereTermin(kalender.getId(), ursprungsTermin)
+                .getId();
+
+        // WICHTIG:
+        // Kein entityManager.flush() oder clear() mehr!
+        // speichereTermin() hat seine eigene Transaktion
+        // und beim Methodenende wird committed.
+
+        // Datenbankfehler gezielt provozieren
+        jdbcTemplate.execute("""
+            ALTER TABLE termin
+            ADD CONSTRAINT chk_test_rollback_titel
+            CHECK (titel <> 'ROLLBACK_TEST_TRIGGER')
+            """);
+
+        try {
+            // Act: Termin und Teilnehmer ändern
+            Termin aenderung = new Termin(
+                    owner.getVorname(),
+                    "ROLLBACK_TEST_TRIGGER",
+                    NEUER_BEGINN,
+                    NEUES_ENDE,
+                    "Neue Beschreibung",
+                    List.of(neuerTeilnehmer.getVorname())
+            );
+
+            Assertions.assertThrows(
+                    TerminUpdateException.class,
+                    () -> terminService.aendereTermin(
+                            owner.getId(),
+                            terminId,
+                            aenderung
+                    )
+            );
+
+            // Assert: Tatsächlichen Datenbankbestand prüfen
+            String gespeicherterTitel = jdbcTemplate.queryForObject(
+                    "SELECT titel FROM termin WHERE id = ?",
+                    String.class,
+                    terminId
+            );
+
+            List<Integer> gespeicherteTeilnehmer =
+                    jdbcTemplate.queryForList(
+                            "SELECT user_id FROM termin_teilnehmer WHERE termin_id = ?",
+                            Integer.class,
+                            terminId
+                    );
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(
+                            "Ursprünglicher Termin",
+                            gespeicherterTitel
+                    ),
+                    () -> Assertions.assertEquals(
+                            List.of(alterTeilnehmer.getId()),
+                            gespeicherteTeilnehmer
+                    )
+            );
+
+        } finally {
+            jdbcTemplate.execute("""
+                ALTER TABLE termin
+                DROP CONSTRAINT IF EXISTS chk_test_rollback_titel
+                """);
+        }
+    }
+
+
 }

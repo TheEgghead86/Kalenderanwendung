@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<ruleset name="Custom Quickstart Ruleset"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0
+                             https://pmd.sourceforge.net/ruleset_2_0_0.xsd">
+
+    <description>Angepasstes PMD-Ruleset auf Basis von quickstart.xml</description>
+
+    <rule ref="rulesets/java/quickstart.xml">
+        <exclude name="GuardLogStatement"/>
+    </rule>
+
+</ruleset>

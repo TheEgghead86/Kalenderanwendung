@@ -1,16 +1,18 @@
+
 package kalenderanwendung.controller;
 
 import kalenderanwendung.appointment_management.Termin;
-import kalenderanwendung.appointment_management.TerminCreation;
-import kalenderanwendung.appointment_management.TerminAenderung;
-import kalenderanwendung.appointment_management.TerminEingabe;
-import kalenderanwendung.domaenen.termin.TerminUpdateException;
-import kalenderanwendung.domaenen.terminteilnehmerentity.TerminTeilnehmerService;
 import kalenderanwendung.domaenen.kalender.KalenderEntity;
 import kalenderanwendung.domaenen.kalender.KalenderRepository;
 import kalenderanwendung.domaenen.termin.TerminService;
+import kalenderanwendung.domaenen.terminteilnehmerentity.TerminTeilnehmerService;
 import kalenderanwendung.domaenen.user.UserEntity;
 import kalenderanwendung.domaenen.user.UserService;
+import kalenderanwendung.exceptions.TerminUpdateException;
+import kalenderanwendung.ui.MenueAnzeige;
+import kalenderanwendung.ui.termin.TerminAenderung;
+import kalenderanwendung.ui.termin.TerminCreation;
+import kalenderanwendung.ui.termin.TerminEingabe;
 import kalenderanwendung.ui.UserInterface;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,26 +36,29 @@ public class CliController {
             Pattern.compile("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
 
     private final UserInterface userInterface;
-    private final DataBaseControl dataBaseControl;
     private final UserService userService;
     private final TerminService terminService;
     private final KalenderRepository kalenderRepository;
     private final TerminTeilnehmerService terminTeilnehmerService;
+    private final TerminCreation terminCreation;
+    private final TerminAenderung terminAenderung;
 
     public CliController(
             UserInterface userInterface,
-            DataBaseControl dataBaseControl,
             UserService userService,
             TerminService terminService,
             KalenderRepository kalenderRepository,
-            TerminTeilnehmerService terminTeilnehmerService) {
+            TerminTeilnehmerService terminTeilnehmerService,
+            TerminCreation terminCreation,
+            TerminAenderung terminAenderung) {
 
         this.userInterface = userInterface;
-        this.dataBaseControl = dataBaseControl;
         this.userService = userService;
         this.terminService = terminService;
         this.kalenderRepository = kalenderRepository;
         this.terminTeilnehmerService = terminTeilnehmerService;
+        this.terminCreation = terminCreation;
+        this.terminAenderung = terminAenderung;
     }
 
     private void pause(Scanner scanner) {
@@ -62,13 +67,13 @@ public class CliController {
         scanner.nextLine();
     }
 
-
     public void start() {
         try (Scanner scanner = new Scanner(System.in)) {
 
             logger.info("CLI-Dialog gestartet.");
 
-            UserInterface.clearScreen();
+            MenueAnzeige.clearScreen();
+
             System.out.println("=== Kalender Anwendung ===");
             System.out.println();
             System.out.println("  1. Neuer Nutzer");
@@ -88,15 +93,11 @@ public class CliController {
                     break;
                 }
 
-                System.out.println(
-                        "Ungültige Eingabe. Bitte 1 oder 2 eingeben."
-                );
+                System.out.println("Ungültige Eingabe. Bitte 1 oder 2 eingeben.");
             }
 
             UserEntity angemeldeterBenutzer =
                     userInterface.benutzerAnmelden(scanner);
-
-            String username = angemeldeterBenutzer.getVorname();
 
             logger.info(
                     "Benutzer angemeldet (ID={}).",
@@ -106,9 +107,9 @@ public class CliController {
             boolean running = true;
 
             while (running) {
-                UserInterface.hauptFenster(username);
-                System.out.print("Auswahl: ");
+                MenueAnzeige.hauptFenster(angemeldeterBenutzer.getVorname());
 
+                System.out.print("Auswahl: ");
                 String input = scanner.nextLine().strip();
 
                 running = verarbeiteHauptmenue(
@@ -121,8 +122,6 @@ public class CliController {
                     angemeldeterBenutzer =
                             userInterface.benutzerAnmelden(scanner);
 
-                    username = angemeldeterBenutzer.getVorname();
-
                     logger.info(
                             "Neuer Benutzer angemeldet (ID={}).",
                             angemeldeterBenutzer.getId()
@@ -132,10 +131,9 @@ public class CliController {
         }
     }
 
-
     private void registriereNeuenNutzer(Scanner scanner) {
 
-        UserInterface.clearScreen();
+        MenueAnzeige.clearScreen();
 
         System.out.println("=== Neuer Nutzer ===");
         System.out.println();
@@ -149,7 +147,6 @@ public class CliController {
             String email = leseEmail(scanner);
 
             try {
-
                 userService.erstelleUserMitKalender(
                         name,
                         lastName,
@@ -163,6 +160,7 @@ public class CliController {
 
                 System.out.println();
                 System.out.println("Nutzer erfolgreich angelegt!");
+
                 registriert = true;
 
             } catch (IllegalArgumentException e) {
@@ -176,8 +174,6 @@ public class CliController {
                 System.out.println();
                 System.out.println("Registrierung fehlgeschlagen: " + e.getMessage());
                 System.out.println();
-
-                // Bei einem Fehler werden die Daten erneut abgefragt.
                 System.out.println("Bitte überprüfe deine Eingaben.");
                 System.out.println("Du kannst die Registrierung erneut versuchen.");
                 System.out.println();
@@ -188,40 +184,40 @@ public class CliController {
     private String lesePflichtfeld(Scanner scanner, String beschreibung) {
         while (true) {
             System.out.print(beschreibung);
+
             String eingabe = scanner.nextLine().trim();
+
             if (!eingabe.isEmpty()) {
                 return eingabe;
             }
+
             System.out.println("Dieses Feld darf nicht leer sein. Bitte erneut eingeben.");
         }
     }
+
+
     private String leseEmail(Scanner scanner) {
+        while (true) {
+            System.out.print("Email: ");
 
-        System.out.print("Email: ");
-        String email = scanner.nextLine().trim();
+            String email = scanner.nextLine().trim();
 
-        return Optional.of(email)
-                .filter(e -> !e.isEmpty())
-                .map(e -> Optional.of(e)
-                        .filter(valid -> EMAIL_PATTERN.matcher(valid).matches())
-                        .orElseGet(() -> {
-                            System.out.println("Bitte gib eine gültige E-Mail-Adresse ein.");
-                            return null;
-                        }))
-                .orElseGet(() -> {
-                    Optional.of(email)
-                            .filter(String::isEmpty)
-                            .ifPresent(empty -> System.out.println("Die E-Mail-Adresse darf nicht leer sein."));
-                    return leseEmail(scanner);
-                });
+            if (email.isEmpty()) {
+                System.out.println("Die E-Mail-Adresse darf nicht leer sein.");
+            } else if (!EMAIL_PATTERN.matcher(email).matches()) {
+                System.out.println("Bitte gib eine gültige E-Mail-Adresse ein.");
+            } else {
+                return email;
+            }
+        }
     }
+
 
     private boolean verarbeiteHauptmenue(
             Scanner scanner,
             String input,
             UserEntity benutzer) {
 
-        String username = benutzer.getVorname();
         Integer benutzerId = benutzer.getId();
 
         return switch (input) {
@@ -233,13 +229,15 @@ public class CliController {
                         benutzerId
                 );
 
-                UserInterface.clearScreen();
+                MenueAnzeige.clearScreen();
 
                 System.out.println("=== Kalender anzeigen ===");
                 System.out.println();
+
                 userInterface.zeigeTermine(
                         terminService.findeKalenderTermine(benutzerId),
-                        benutzerId);
+                        benutzerId
+                );
 
                 pause(scanner);
 
@@ -248,14 +246,14 @@ public class CliController {
 
             case "2" -> {
 
-                bearbeiteKalender(scanner, benutzer, username);
+                bearbeiteKalender(scanner, benutzer);
 
                 yield true;
             }
 
             case "3" -> {
 
-                UserInterface.clearScreen();
+                MenueAnzeige.clearScreen();
 
                 logger.info(
                         "Logout für Benutzer ID={}.",
@@ -265,10 +263,9 @@ public class CliController {
                 yield true;
             }
 
-
             case "4" -> {
 
-                UserInterface.clearScreen();
+                MenueAnzeige.clearScreen();
 
                 logger.info(
                         "Menüpunkt 4 (CSV-Export) ausgewählt. Benutzer ID={}.",
@@ -277,35 +274,30 @@ public class CliController {
 
                 System.out.println("CSV-Export wird gestartet...");
 
-                Optional.ofNullable(
-                        kalenderRepository.findKalenderByUserId(benutzerId)
-                ).ifPresentOrElse(
-                        kalender -> {
-                            logger.info(
-                                    "Kalender für Benutzer {} gefunden (Kalender-ID={}).",
-                                    benutzerId,
-                                    kalender.getId()
-                            );
+                Optional<KalenderEntity> kalenderOptional =
+                        kalenderRepository.findKalenderByUserId(benutzerId);
 
-                            System.out.println("Kalender gefunden. Export wird gestartet...");
+                if (kalenderOptional.isEmpty()) {
+                    logger.warn(
+                            "Kein Kalender für Benutzer ID={} gefunden.",
+                            benutzerId
+                    );
 
-                            userInterface.exportiereKalender(kalender.getId());
-                        },
-                        () -> {
-                            logger.warn(
-                                    "Kein Kalender für Benutzer ID={} gefunden.",
-                                    benutzerId
-                            );
+                    System.out.println("Kein Kalender gefunden.");
+                    pause(scanner);
 
-                            System.out.println("Kein Kalender gefunden.");
-                        }
-                );
+                } else {
+                    KalenderEntity kalender = kalenderOptional.get();
 
-                pause(scanner);
+                    userInterface.exportiereKalender(kalender.getId());
+                    System.out.println("Kalender wurde exportiert.");
+
+                    pause(scanner);
+
+                }
+
                 yield true;
             }
-
-
 
             case "5" -> {
 
@@ -314,7 +306,7 @@ public class CliController {
                         benutzerId
                 );
 
-                UserInterface.clearScreen();
+                MenueAnzeige.clearScreen();
 
                 System.out.println("Anwendung wird beendet...");
 
@@ -328,7 +320,7 @@ public class CliController {
                         input
                 );
 
-                UserInterface.clearScreen();
+                MenueAnzeige.clearScreen();
 
                 System.out.println(UNGUELTIGE_EINGABE);
 
@@ -341,10 +333,9 @@ public class CliController {
 
     private void bearbeiteKalender(
             Scanner scanner,
-            UserEntity benutzer,
-            String username) {
+            UserEntity benutzer) {
 
-        UserInterface.kalenderBearbeiten();
+        MenueAnzeige.kalenderBearbeiten();
 
         System.out.print("Auswahl: ");
 
@@ -353,10 +344,14 @@ public class CliController {
         switch (subInput) {
 
             case "1" ->
-                    erstelleTermin(scanner, benutzer, username);
+                    erstelleTermin(scanner, benutzer);
 
             case "2" -> {
-                logger.debug("Menüpunkt 'Termin löschen' (UC2) aufgerufen (Benutzer ID={}).", benutzer.getId());
+
+                logger.debug(
+                        "Menüpunkt 'Termin löschen' (UC2) aufgerufen (Benutzer ID={}).",
+                        benutzer.getId()
+                );
 
                 userInterface.loescheTerminAusKonsolenEingabe(scanner, benutzer);
 
@@ -367,55 +362,76 @@ public class CliController {
 
                 logger.debug("Menüpunkt 'Termin anpassen' (UC3) aufgerufen.");
 
-                UserInterface.clearScreen();
+                MenueAnzeige.clearScreen();
 
                 try {
                     Integer ownerId = benutzer.getId();
-                    List<Termin> termine = terminService
-                            .findeKalenderTermine(ownerId);
+
+                    List<Termin> termine =
+                            terminService.findeKalenderTermine(ownerId);
+
                     userInterface.zeigeTermine(termine, ownerId);
 
                     System.out.print("Termin-ID zum Ändern: ");
+
                     if (!scanner.hasNextLine()) {
-                        throw new IllegalStateException(
-                                "Eingabe beendet.");
+                        throw new IllegalStateException("Eingabe beendet.");
                     }
-                    Integer terminId = Integer.valueOf(
-                            scanner.nextLine().strip());
+
+                    Integer terminId =
+                            Integer.valueOf(scanner.nextLine().strip());
 
                     Termin aktuell = termine.stream()
                             .filter(termin -> terminId.equals(termin.getId()))
                             .findFirst()
                             .orElseThrow(() -> new IllegalArgumentException(
-                                    "Der Termin ist nicht in deinem Kalender vorhanden."));
-                    userInterface.zeigeTermin(aktuell);
+                                    "Der Termin ist nicht in deinem Kalender vorhanden."
+                            ));
+
+                    userInterface.zeigeTermine(List.of(aktuell), ownerId);
 
                     if (!ownerId.equals(aktuell.getTerminOwnerId())) {
-                        boolean entfernen = TerminEingabe.ganztaegig(scanner,
-                                "Eigene Teilnahme entfernen? (j/n): ", false,
-                                "Eingabe beendet.");
+
+                        boolean entfernen = TerminEingabe.ganztaegig(
+                                scanner,
+                                "Eigene Teilnahme entfernen? (j/n): ",
+                                false,
+                                "Eingabe beendet."
+                        );
+
                         if (entfernen) {
                             terminService.entferneEigeneTeilnahme(ownerId, terminId);
                             System.out.println("Deine Teilnahme wurde entfernt.");
                         }
+
                         break;
                     }
 
-                    Termin geaendert = new TerminAenderung()
-                            .aendere(scanner, aktuell,
-                                    teilnehmer -> terminTeilnehmerService.pruefeTeilnehmer(
-                                            teilnehmer, ownerId));
+                    Termin geaendert = terminAenderung.aendere(
+                            scanner,
+                            aktuell,
+                            teilnehmer -> terminTeilnehmerService.pruefeTeilnehmer(
+                                    teilnehmer,
+                                    ownerId
+                            )
+                    );
+
                     terminService.aendereTermin(
                             ownerId,
-                            terminId, geaendert);
-                    System.out.println(
-                            "Termin wurde erfolgreich aktualisiert.");
+                            terminId,
+                            geaendert
+                    );
+
+                    System.out.println("Termin wurde erfolgreich aktualisiert.");
+
                 } catch (IllegalArgumentException
                          | IllegalStateException
                          | TerminUpdateException e) {
+
                     System.out.println(
                             "Termin konnte nicht aktualisiert werden: "
-                                    + e.getMessage());
+                                    + e.getMessage()
+                    );
                 }
 
                 pause(scanner);
@@ -428,7 +444,7 @@ public class CliController {
                         subInput
                 );
 
-                UserInterface.clearScreen();
+                MenueAnzeige.clearScreen();
 
                 System.out.println(UNGUELTIGE_EINGABE);
 
@@ -439,49 +455,56 @@ public class CliController {
 
     private void erstelleTermin(
             Scanner scanner,
-            UserEntity benutzer,
-            String username) {
+            UserEntity benutzer) {
 
         Integer benutzerId = benutzer.getId();
 
-        KalenderEntity kalender =
+        Optional<KalenderEntity> kalenderOptional =
                 kalenderRepository.findKalenderByUserId(benutzerId);
 
-        Optional.ofNullable(kalender).ifPresentOrElse(
-                gefunden -> speichereNeuenTermin(scanner, gefunden.getId(), benutzerId, username),
-                () -> {
-                    logger.warn(
-                            "Kein Kalender gefunden für Benutzer ID={}.",
-                            benutzerId
-                    );
+        if (kalenderOptional.isEmpty()) {
+            logger.warn(
+                    "Kein Kalender gefunden für Benutzer ID={}.",
+                    benutzerId
+            );
 
-                    UserInterface.clearScreen();
+            MenueAnzeige.clearScreen();
 
-                    System.out.println(
-                            "Für diesen Benutzer wurde kein Kalender gefunden."
-                    );
+            System.out.println(
+                    "Für diesen Benutzer wurde kein Kalender gefunden."
+            );
 
-                    pause(scanner);
-                }
-        );
+            pause(scanner);
+            return;
+        }
+
+        KalenderEntity kalender = kalenderOptional.get();
+
+        speichereNeuenTermin(scanner, kalender.getId(), benutzer);
     }
 
     private void speichereNeuenTermin(
             Scanner scanner,
             Integer kalenderId,
-            Integer benutzerId,
-            String username) {
+            UserEntity benutzer) {
 
-        UserInterface.clearScreen();
+        Integer benutzerId = benutzer.getId();
+        String username = benutzer.getVorname();
+
+        MenueAnzeige.clearScreen();
 
         System.out.println("=== Termin erstellen ===");
         System.out.println();
 
         try {
-
-            Termin termin = new TerminCreation().create(scanner, username,
+            Termin termin = terminCreation.create(
+                    scanner,
+                    username,
                     teilnehmer -> terminTeilnehmerService.pruefeTeilnehmer(
-                            teilnehmer, benutzerId));
+                            teilnehmer,
+                            benutzerId
+                    )
+            );
 
             terminService.speichereTermin(kalenderId, termin);
 

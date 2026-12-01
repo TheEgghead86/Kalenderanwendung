@@ -1,13 +1,17 @@
-package kalenderanwendung.domaenen.termin;
 
-import jakarta.persistence.EntityManager;
+package kalenderanwendungtest.termin.service;
+
 import kalenderanwendung.appointment_management.Termin;
 import kalenderanwendung.domaenen.kalender.KalenderEntity;
 import kalenderanwendung.domaenen.kalender.KalenderRepository;
+import kalenderanwendung.domaenen.termin.TerminEntity;
+import kalenderanwendung.domaenen.termin.TerminRepository;
+import kalenderanwendung.domaenen.termin.TerminService;
 import kalenderanwendung.domaenen.terminteilnehmerentity.TerminTeilnehmerService;
 import kalenderanwendung.domaenen.terminteilnehmerentity.TerminTeilnehmerEntity;
 import kalenderanwendung.domaenen.user.UserEntity;
 import kalenderanwendung.domaenen.user.UserRepository;
+import kalenderanwendung.exceptions.TerminUpdateException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,7 +20,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
@@ -49,8 +52,6 @@ class TerminServiceTest {
     @Mock
     private TerminTeilnehmerService terminTeilnehmerService;
     @Mock
-    private EntityManager entityManager;
-    @Mock
     private UserRepository userRepository;
 
     private TerminService service;
@@ -80,12 +81,11 @@ class TerminServiceTest {
 
         service = spy(new TerminService(terminRepository, kalenderRepository,
                 terminTeilnehmerService));
-        ReflectionTestUtils.setField(service, "entityManager", entityManager);
     }
 
     private void stubGefundenerTermin() {
         when(terminRepository.findById(100)).thenReturn(Optional.of(entity));
-        when(kalenderRepository.findKalenderByUserId(10)).thenReturn(kalender);
+        when(kalenderRepository.findKalenderByUserId(10)).thenReturn(Optional.of(kalender));
     }
 
     private Termin aenderung() {
@@ -113,6 +113,7 @@ class TerminServiceTest {
         verify(terminRepository).save(captor.capture());
         TerminEntity uebergeben = captor.getValue();
         verify(terminTeilnehmerService).syncTeilnehmer(uebergeben, List.of("Anna"));
+
         Assertions.assertAll(
                 () -> Assertions.assertEquals(100, gespeichert.getId()),
                 () -> Assertions.assertSame(kalender, uebergeben.getKalenderEntity()),
@@ -147,7 +148,6 @@ class TerminServiceTest {
         when(userRepository.findByVorname("Anna")).thenReturn(null);
         TerminService mitTeilnehmerPruefung = new TerminService(terminRepository,
                 kalenderRepository, new TerminTeilnehmerService(userRepository));
-        ReflectionTestUtils.setField(mitTeilnehmerPruefung, "entityManager", entityManager);
 
         TerminUpdateException exception = Assertions.assertThrows(
                 TerminUpdateException.class,
@@ -155,8 +155,8 @@ class TerminServiceTest {
 
         Assertions.assertTrue(exception.getMessage().contains(
                 "Der Teilnehmer 'Anna' wurde nicht gefunden."));
+        Assertions.assertTrue(exception.getCause() instanceof IllegalArgumentException);
         verify(terminRepository, never()).saveAndFlush(any(TerminEntity.class));
-        verify(entityManager).refresh(entity);
     }
 
     @Test
@@ -200,7 +200,6 @@ class TerminServiceTest {
                 () -> Assertions.assertEquals("Razputin", owner.getVorname()));
         verify(terminTeilnehmerService).syncTeilnehmer(entity, List.of("Anna"));
         verify(terminRepository).saveAndFlush(entity);
-        verify(service, never()).markRollback();
     }
 
     @Test
@@ -214,8 +213,6 @@ class TerminServiceTest {
 
         Assertions.assertTrue(exception.getMessage().contains("nicht aktualisiert"));
         Assertions.assertTrue(exception.getCause() instanceof DataIntegrityViolationException);
-        verify(service).markRollback();
-        verify(entityManager).refresh(entity);
     }
 
     @Test
@@ -229,8 +226,6 @@ class TerminServiceTest {
                 () -> service.aendereTermin(10, 100, aenderung()));
 
         Assertions.assertTrue(exception.getCause() instanceof IllegalArgumentException);
-        verify(service).markRollback();
-        verify(entityManager).refresh(entity);
         verify(terminRepository, never()).saveAndFlush(entity);
     }
 
@@ -243,7 +238,6 @@ class TerminServiceTest {
                 () -> service.aendereTermin(10, 100, ungueltig));
 
         Assertions.assertTrue(exception.getCause() instanceof IllegalArgumentException);
-        verify(service).markRollback();
         verify(terminRepository, never()).saveAndFlush(entity);
     }
 
@@ -253,7 +247,7 @@ class TerminServiceTest {
         KalenderEntity fremd = new KalenderEntity();
         fremd.setId(2);
         fremd.setUserEntity(owner);
-        when(kalenderRepository.findKalenderByUserId(10)).thenReturn(fremd);
+        when(kalenderRepository.findKalenderByUserId(10)).thenReturn(Optional.of(fremd));
 
         TerminUpdateException exception = Assertions.assertThrows(TerminUpdateException.class,
                 () -> service.aendereTermin(10, 100, aenderung()));
@@ -317,7 +311,7 @@ class TerminServiceTest {
 
     @Test
     void findeTermineMapptOwnerUndZeitraum() {
-        when(kalenderRepository.findKalenderByUserId(10)).thenReturn(kalender);
+        when(kalenderRepository.findKalenderByUserId(10)).thenReturn(Optional.of(kalender));
         when(terminRepository.findByKalenderEntity_IdOrderByAnfangAsc(1))
                 .thenReturn(List.of(entity));
 
@@ -330,18 +324,6 @@ class TerminServiceTest {
                 () -> Assertions.assertEquals("Razputin", termine.get(0).getTerminOwner()),
                 () -> Assertions.assertEquals(BEGINN, termine.get(0).getBegin()),
                 () -> Assertions.assertEquals(ENDE, termine.get(0).getEnd()));
-    }
-
-    @Test
-    void geloeschterTerminKannNichtAngezeigtOderGeaendertWerden() {
-        ReflectionTestUtils.setField(entity, "istGeloescht", true);
-        when(terminRepository.findById(100)).thenReturn(Optional.of(entity));
-
-        Assertions.assertThrows(IllegalArgumentException.class,
-                () -> service.findeTermin(100, 10));
-        Assertions.assertThrows(TerminUpdateException.class,
-                () -> service.aendereTermin(10, 100, aenderung()));
-        verify(terminRepository, never()).saveAndFlush(any(TerminEntity.class));
     }
 
     @Test

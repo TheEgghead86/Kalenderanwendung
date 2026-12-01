@@ -9,7 +9,5 @@ import java.util.Optional;
 public interface KalenderRepository extends JpaRepository<KalenderEntity, Integer> {
 
     @Query("SELECT k FROM KalenderEntity k WHERE k.userEntity.id = :userId")
-    KalenderEntity findKalenderByUserId(@Param("userId") Integer userId);
-
-    Optional<KalenderEntity> findByUserEntityId(Integer userId);
+    Optional<KalenderEntity> findKalenderByUserId(@Param("userId") Integer userId);
 }

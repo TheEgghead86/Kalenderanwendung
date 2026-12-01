@@ -19,9 +19,12 @@ public final class TerminMapper {
         }
 
         String owner = null;
+        Integer ownerId = null;
+
         if (entity.getKalenderEntity() != null
                 && entity.getKalenderEntity().getUserEntity() != null) {
             owner = entity.getKalenderEntity().getUserEntity().getVorname();
+            ownerId = entity.getKalenderEntity().getUserEntity().getId();
         }
 
         List<String> teilnehmer = new ArrayList<>();
@@ -35,17 +38,23 @@ public final class TerminMapper {
 
         LocalDateTime begin = entity.getAnfang() == null
                 ? null : entity.getAnfang().toLocalDateTime();
+
         LocalDateTime ende = entity.getEnde() == null
                 ? null : entity.getEnde().toLocalDateTime();
 
-        Termin termin = new Termin(owner, entity.getTitel(), begin, ende,
-                entity.getBeschreibung(), List.copyOf(teilnehmer));
+        Termin termin = new Termin(
+                owner,
+                entity.getTitel(),
+                begin,
+                ende,
+                entity.getBeschreibung(),
+                List.copyOf(teilnehmer)
+        );
+
         termin.setId(entity.getId());
-        if (entity.getKalenderEntity() != null
-                && entity.getKalenderEntity().getUserEntity() != null) {
-            termin.setTerminOwnerId(entity.getKalenderEntity().getUserEntity().getId());
-        }
+        termin.setTerminOwnerId(ownerId);
         termin.setGanztaegig(Boolean.TRUE.equals(entity.getIstGanztaegig()));
+
         return termin;
     }
 }

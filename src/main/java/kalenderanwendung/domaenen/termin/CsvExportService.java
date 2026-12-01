@@ -30,10 +30,10 @@ public class CsvExportService {
 
         StringBuilder csv = new StringBuilder();
 
-        //Für Umlaute
+        // BOM für eine bessere Darstellung von Umlauten in Excel
         csv.append('\uFEFF');
 
-        csv.append("ID;Titel;Beschreibung;Anfang;Ende;Ganztägig\n");
+        csv.append("ID;Titel;Beschreibung;Anfang;Ende;Ganztägig\r\n");
 
         for (TerminEntity termin : termine) {
             csv.append(termin.getId()).append(';')
@@ -42,10 +42,14 @@ public class CsvExportService {
                     .append(csvFeld(formatiereDatum(termin.getAnfang()))).append(';')
                     .append(csvFeld(formatiereDatum(termin.getEnde()))).append(';')
                     .append(termin.getIstGanztaegig())
-                    .append('\n');
+                    .append("\r\n");
         }
 
-        Files.writeString(zielDatei, csv, StandardCharsets.UTF_8);
+        Files.writeString(
+                zielDatei,
+                csv.toString(),
+                StandardCharsets.UTF_8
+        );
     }
 
     private String formatiereDatum(Timestamp timestamp) {
@@ -61,10 +65,8 @@ public class CsvExportService {
             return "";
         }
 
-        // Anführungszeichen innerhalb eines Feldes verdoppeln.
         String escaped = wert.replace("\"", "\"\"");
 
-        // Felder mit Sonderzeichen in Anführungszeichen setzen.
         if (escaped.contains(";") || escaped.contains("\"")
                 || escaped.contains("\n") || escaped.contains("\r")) {
             return "\"" + escaped + "\"";
@@ -72,5 +74,4 @@ public class CsvExportService {
 
         return escaped;
     }
-
 }

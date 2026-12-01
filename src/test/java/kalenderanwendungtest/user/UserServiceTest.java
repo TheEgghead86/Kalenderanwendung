@@ -1,7 +1,5 @@
-package kalenderanwendungtest;
+package kalenderanwendungtest.user;
 
-import kalenderanwendung.domaenen.kalender.KalenderRepository;
-import kalenderanwendung.domaenen.user.UserRepository;
 import kalenderanwendung.domaenen.user.UserService;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,10 +18,6 @@ import org.springframework.test.annotation.Rollback;
 @Import(UserService.class)
 public class UserServiceTest {
 
-    @Autowired
-    private UserRepository userRepository;
-    @Autowired
-    private KalenderRepository kalenderRepository;
     @Autowired
     private UserService userService;
 

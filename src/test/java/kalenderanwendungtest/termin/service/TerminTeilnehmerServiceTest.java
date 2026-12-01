@@ -1,7 +1,9 @@
-package kalenderanwendung.domaenen.terminteilnehmerentity;
+package kalenderanwendungtest.termin.service;
 
 import kalenderanwendung.domaenen.termin.TerminEntity;
 import kalenderanwendung.domaenen.kalender.KalenderEntity;
+import kalenderanwendung.domaenen.terminteilnehmerentity.TerminTeilnehmerEntity;
+import kalenderanwendung.domaenen.terminteilnehmerentity.TerminTeilnehmerService;
 import kalenderanwendung.domaenen.user.UserEntity;
 import kalenderanwendung.domaenen.user.UserRepository;
 import org.junit.jupiter.api.Assertions;

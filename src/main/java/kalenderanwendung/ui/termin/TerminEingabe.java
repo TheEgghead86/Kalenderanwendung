@@ -1,4 +1,4 @@
-package kalenderanwendung.appointment_management;
+package kalenderanwendung.ui.termin;
 
 import java.time.DateTimeException;
 import java.time.LocalDate;
@@ -408,9 +408,5 @@ public final class TerminEingabe {
             }
             System.out.println(UNGUELTIGER_ZEITPUNKT);
         }
-    }
-
-    public static String meldungEndeVorBeginn() {
-        return ENDE_VOR_BEGINN;
     }
 }

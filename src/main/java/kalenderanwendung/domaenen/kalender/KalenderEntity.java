@@ -27,7 +27,7 @@ public class KalenderEntity {
     private Integer id;
 
     @ManyToOne
-    @JoinColumn(name = "user_id")
+    @JoinColumn(name = "user_id", nullable = false)
     private UserEntity userEntity;
 
     @OneToMany(mappedBy = "kalenderEntity", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -38,7 +38,7 @@ public class KalenderEntity {
     private Timestamp erstelltAm;
 
     @Column( name = "ist_gelöscht", columnDefinition = "BOOLEAN DEFAULT false")
-    private Boolean istGeloescht = false;
+    private boolean istGeloescht = false;
 
 
     public Integer getId() {
@@ -69,7 +69,7 @@ public class KalenderEntity {
         return erstelltAm;
     }
 
-    public void setErstelltam(Timestamp erstelltAm) {
+    public void setErstelltAm(Timestamp erstelltAm) {
         this.erstelltAm = erstelltAm;
     }
 

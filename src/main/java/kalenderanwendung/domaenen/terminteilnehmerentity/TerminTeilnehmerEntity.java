@@ -19,16 +19,16 @@ public class TerminTeilnehmerEntity {
 
     @ManyToOne
     @MapsId("terminId")
-    @JoinColumn(name = "termin_id")
+    @JoinColumn(name = "termin_id", nullable = false)
     private TerminEntity terminEntity;
 
     @ManyToOne
     @MapsId("userId")
-    @JoinColumn(name = "user_id")
+    @JoinColumn(name = "user_id", nullable = false)
     private UserEntity userEntity;
 
     @Column(name = "teilgenommen", columnDefinition = "BOOLEAN DEFAULT false")
-    private Boolean teilgenommen = false;
+    private boolean teilgenommen = false;
 
     public TerminTeilnehmerId getId() {
         return id;
@@ -54,7 +54,7 @@ public class TerminTeilnehmerEntity {
         this.userEntity = userEntity;
     }
 
-    public Boolean getTeilgenommen() {
+    public boolean getTeilgenommen() {
         return teilgenommen;
     }
 

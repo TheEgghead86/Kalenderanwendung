@@ -149,7 +149,7 @@
                     <includeTests>true</includeTests>
                     <verbose>true</verbose>
                     <rulesets>
-                        <ruleset>rulesets/java/quickstart.xml</ruleset>
+                        <ruleset>pmd-ruleset.xml</ruleset>
                     </rulesets>
                 </configuration>
 

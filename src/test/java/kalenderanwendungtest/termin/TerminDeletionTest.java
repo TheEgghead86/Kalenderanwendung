@@ -76,6 +76,14 @@ public class TerminDeletionTest {
     void testTerminHistorisierenSoftDelete() {
         List<String> teilnehmer = List.of("Anna");
 
+        Integer benutzerId = userRepository
+                .getByEmailIgnoreCase("DasIstEineMail@mail.com")
+                .getId();
+
+        Integer kalenderId = kalenderRepository.findKalenderByUserId(benutzerId)
+                .orElseThrow()
+                .getId();
+
         Termin termin = new Termin(
                 "DasIstEineMail@mail.com",
                 "Zahnarzttermin",
@@ -85,16 +93,13 @@ public class TerminDeletionTest {
                 teilnehmer
         );
 
-        TerminEntity savedTermin = terminService.speichereTermin(
-                kalenderRepository.findKalenderByUserId(
-                        userRepository.getByEmailIgnoreCase("DasIstEineMail@mail.com").getId()).getId(),
-                termin
-        );
+        TerminEntity savedTermin = terminService.speichereTermin(kalenderId, termin);
         int terminId = savedTermin.getId();
 
         Assertions.assertThat(savedTermin.isIstGeloescht()).isFalse();
 
-        terminRepository.historisiereTerminById(terminId);
+        terminService.historisiereTermin(terminId);
+
         terminRepository.flush();
 
         TerminEntity geloeschterTermin = terminRepository.findById(terminId).orElseThrow();
@@ -117,7 +122,8 @@ public class TerminDeletionTest {
 
         TerminEntity savedTermin = terminService.speichereTermin(
                 kalenderRepository.findKalenderByUserId(
-                        userRepository.getByEmailIgnoreCase("DasIstEineMail@mail.com").getId()).getId(),
+                        userRepository.getByEmailIgnoreCase("DasIstEineMail@mail.com").getId()
+                ).orElseThrow().getId(),
                 termin
         );
         int terminId = savedTermin.getId();
