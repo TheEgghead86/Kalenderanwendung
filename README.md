@@ -142,3 +142,11 @@ Folgende Typen werden z.B. verwendet:
 ### KI Hinweis
 
 Für die Entwicklung und Dokumentation der Kalenderanwendung wurde die künstliche Inteligenz ChatGPT von Open AI, Gemini von google und der von GitHub integrierte Copilot angewendet. Alle Ergebnisse von der KI wurden von einen der Entwickler Felix und Nick bewertet, korrigiert und angewendet. Allerdings wurden auch die offiziellen Dokumentation wie von z.B. Docker für die bessere nachvollziehbarkeit angewendet.
+
+
+### Quellen
+
+Spring data JPA: https://docs.spring.io/spring-data/jpa/reference/index.html
+Docker: https://docs.docker.com
+Stack Overflow
+Maven: https://maven.apache.org/guides/index.html
