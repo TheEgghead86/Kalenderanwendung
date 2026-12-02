@@ -4,6 +4,7 @@ package kalenderanwendung.controller;
 import kalenderanwendung.appointment_management.Termin;
 import kalenderanwendung.domaenen.kalender.KalenderEntity;
 import kalenderanwendung.domaenen.kalender.KalenderRepository;
+import kalenderanwendung.domaenen.termin.TerminCleanUpService;
 import kalenderanwendung.domaenen.termin.TerminService;
 import kalenderanwendung.domaenen.terminteilnehmerentity.TerminTeilnehmerService;
 import kalenderanwendung.domaenen.user.UserEntity;
@@ -42,6 +43,7 @@ public class CliController {
     private final TerminTeilnehmerService terminTeilnehmerService;
     private final TerminCreation terminCreation;
     private final TerminAenderung terminAenderung;
+    private final TerminCleanUpService terminCleanUpService;
 
     public CliController(
             UserInterface userInterface,
@@ -50,7 +52,7 @@ public class CliController {
             KalenderRepository kalenderRepository,
             TerminTeilnehmerService terminTeilnehmerService,
             TerminCreation terminCreation,
-            TerminAenderung terminAenderung) {
+            TerminAenderung terminAenderung, TerminCleanUpService terminCleanUpService) {
 
         this.userInterface = userInterface;
         this.userService = userService;
@@ -59,6 +61,7 @@ public class CliController {
         this.terminTeilnehmerService = terminTeilnehmerService;
         this.terminCreation = terminCreation;
         this.terminAenderung = terminAenderung;
+        this.terminCleanUpService = terminCleanUpService;
     }
 
     private void pause(Scanner scanner) {
@@ -71,6 +74,8 @@ public class CliController {
         try (Scanner scanner = new Scanner(System.in)) {
 
             logger.info("CLI-Dialog gestartet.");
+
+            terminCleanUpService.cleanupDeletedAppointments();
 
             MenueAnzeige.clearScreen();
 
