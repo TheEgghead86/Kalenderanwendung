@@ -207,7 +207,8 @@ public class UserInterface {
 
 
     private String beschreibe(Termin termin) {
-        return termin.getTitel() + " (Start: " + termin.getBegin() + ")";
+        return "[ID: " + termin.getId() + "] " + termin.getTitel()
+                + " (Start: " + termin.getBegin() + ")";
     }
 
 }
