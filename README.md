@@ -146,7 +146,7 @@ Für die Entwicklung und Dokumentation der Kalenderanwendung wurde die künstlic
 
 ### Quellen
 
-Spring data JPA: https://docs.spring.io/spring-data/jpa/reference/index.html
-Docker: https://docs.docker.com
-Stack Overflow
-Maven: https://maven.apache.org/guides/index.html
+* Spring data JPA: https://docs.spring.io/spring-data/jpa/reference/index.html
+* Docker: https://docs.docker.com
+* Stack Overflow
+* Maven: https://maven.apache.org/guides/index.html
